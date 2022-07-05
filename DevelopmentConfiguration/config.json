@@ -1,0 +1,4 @@
+{
+  "enableLogging": true,
+  "logTypes": ["error", "alert", "log"]
+}
