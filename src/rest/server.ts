@@ -10,7 +10,7 @@ async function main() {
     myServer = http.createServer((req, res) => {
         console.log('req', req.url);
         // get tasks
-        if (req.method == 'GET' && req.url == '/api/tasks') {
+        if (req.method == 'GET' && req.url == '/api/v1/channels') {
             return getTasks(req, res);
         }
 
