@@ -1,5 +1,6 @@
 import http from 'http';
 import {loadOrCreateDefaultConfig} from '../config';
+import {getTasks, addTask} from './controller';
 
 let myServer: http.Server;
 
@@ -7,13 +8,27 @@ async function main() {
     const config = await loadOrCreateDefaultConfig('config.json');
 
     myServer = http.createServer((req, res) => {
-        res.write('Hello World!');
-        res.end();
+        console.log('req', req.url);
+        // get tasks
+        if (req.method == 'GET' && req.url == '/api/tasks') {
+            return getTasks(req, res);
+        }
+
+        // Creating a task
+        else if (req.method == 'POST' && req.url == '/api/v1/auth/login') {
+            console.log('here');
+            return getTasks(req, res);
+        } else {
+            console.log('else');
+            res.write('Hello World!');
+            res.end();
+        }
     });
 
     process.on('SIGINT', () => {
         console.log(`REST Server: Shutting down on port ${config.restPort}`);
         myServer.close();
+        process.exit();
     });
 
     myServer.listen(config.restPort, () => {
