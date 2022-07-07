@@ -1,0 +1,81 @@
+import type {Request, Response} from 'express';
+import {
+    ExtractedChumInformation,
+    retrieveChumInformation,
+    retrieveConnectionsNumber
+} from '../utils/healthUtils';
+import {createError} from '../errors';
+import type {ConnectionsModel} from 'one.models/lib/models';
+import {createMessageBus} from '@refinio/one.core/lib/message-bus';
+export const MessageBus = createMessageBus('HealthController');
+
+type HealthResponse = {
+    healthReportGeneratedDate: Date; // when the health report was generated
+    uptime: string; // uptime server time
+    communicationServerStatus: 'online' | 'offline'; // status of the communication server between two instances
+    connections: number; // total of connections
+    activeConnections: number; // total of active connections
+    inactiveConnections: number; // total of inactive connections
+    connectionsStats: ExtractedChumInformation[]; // detailed information about each connection
+};
+
+/**
+ * This class is the replicants server health endpoint.
+ * It returns the HealthResponse including statistics like ongoing connections and server uptime etc.
+ *
+ * Sub-Routes can be assigned in the constructor.
+ */
+export class HealthController {
+    public router: any; // = osprey.Router();
+
+    private connectionsModel: ConnectionsModel;
+    private readonly serverUpTime: Date;
+
+    constructor(connectionsModel: ConnectionsModel, serverUpTime: Date) {
+        this.connectionsModel = connectionsModel;
+        this.serverUpTime = serverUpTime;
+
+        this.getHealth = this.getHealth.bind(this);
+
+        this.router.get('/', this.getHealth);
+    }
+
+    getUptime() {
+        const currentDate = new Date();
+        const years = this.serverUpTime.getFullYear() - currentDate.getFullYear();
+        const months = this.serverUpTime.getMonth() - currentDate.getMonth();
+        const days = this.serverUpTime.getDay() - currentDate.getDay();
+        const hours = this.serverUpTime.getHours() - currentDate.getHours();
+        const minutes = this.serverUpTime.getMinutes() - currentDate.getMinutes();
+        const seconds = this.serverUpTime.getSeconds() - currentDate.getSeconds();
+
+        return `${years} years, ${months} months, ${days} days, ${hours} hours, ${minutes} minutes, ${seconds} seconds`;
+    }
+
+    // Returns some server statistics like ongoing connections, update etc. see HealthResponse
+    async getHealth(req: Request, res: Response) {
+        try {
+            const extractedChumInfo = await retrieveChumInformation(
+                this.connectionsModel.connectionsInfo()
+            );
+            const connectionsCount = await retrieveConnectionsNumber(
+                this.connectionsModel.connectionsInfo()
+            );
+
+            const responseObject: HealthResponse = {
+                healthReportGeneratedDate: new Date(),
+                uptime: this.getUptime(),
+                communicationServerStatus: this.connectionsModel.onlineState ? 'online' : 'offline',
+                connections: connectionsCount.active + connectionsCount.inactive,
+                activeConnections: connectionsCount.active,
+                inactiveConnections: connectionsCount.inactive,
+                connectionsStats: extractedChumInfo
+            };
+
+            return res.json(responseObject);
+        } catch (e) {
+            MessageBus.send('error', e);
+            return res.status(500).json({error: createError('HC-E1')});
+        }
+    }
+}

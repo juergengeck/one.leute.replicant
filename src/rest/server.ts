@@ -17,10 +17,10 @@ async function main() {
         // Creating a task
         else if (req.method == 'POST' && req.url == '/api/v1/auth/login') {
             console.log('here');
-            return getTasks(req, res);
+            return addTask(req, res);
         } else {
-            console.log('else');
-            res.write('Hello World!');
+            res.writeHead(404);
+            res.write('Page not found.');
             res.end();
         }
     });
