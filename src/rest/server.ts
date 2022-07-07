@@ -1,39 +1,70 @@
-import http from 'http';
-import {loadOrCreateDefaultConfig} from '../config';
-import {getTasks, addTask} from './controller';
+import {DocumentController} from './controllers/documentController';
+import {AuthController} from './controllers/authController';
+import {ChannelController} from './controllers/channelController';
+import {HealthController} from './controllers/healthController';
+import {createServer} from 'http';
+import {createError} from './errors';
+import type {ConnectionsModel} from 'one.models/lib/models';
+import {createMessageBus} from '@refinio/one.core/lib/message-bus';
+import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers';
+import type {IncomingMessage, ServerResponse} from 'http';
+export const MessageBus = createMessageBus('RestServer');
 
-let myServer: http.Server;
+let server: http.Server | undefined = undefined;
 
-async function main() {
-    const config = await loadOrCreateDefaultConfig('config.json');
+function router(req: IncomingMessage, res: ServerResponse) {
+    // todo authentication
+    const middleware = (input: any) => input;
 
-    myServer = http.createServer((req, res) => {
-        console.log('req', req.url);
-        // get tasks
-        if (req.method == 'GET' && req.url == '/api/v1/channels') {
-            return getTasks(req, res);
-        }
+    if (req.method == 'POST' && req.url == '/api/v1/auth/login') {
+    }
+}
+/**
+ * @description Starts the REST server
+ * @returns {void}
+ */
+export async function startRestService(
+    connectionsModel: ConnectionsModel,
+    restPort: number,
+    hostName: string,
+    restPassword: string,
+    oneDir: string
+): Promise<void> {
+    const mainUrl = '/api/v1';
+    const documentMainUrl = '/document';
 
-        // Creating a task
-        else if (req.method == 'POST' && req.url == '/api/v1/auth/login') {
-            console.log('here');
-            return addTask(req, res);
-        } else {
-            res.writeHead(404);
-            res.write('Page not found.');
-            res.end();
-        }
-    });
+    const auth = new AuthController(await createRandomString(), restPassword);
+    const doc = new DocumentController(hostName, mainUrl, documentMainUrl, oneDir);
+    const channel = new ChannelController(doc);
+    const health = new HealthController(connectionsModel, new Date());
 
-    process.on('SIGINT', () => {
-        console.log(`REST Server: Shutting down on port ${config.restPort}`);
-        myServer.close();
-        process.exit();
-    });
 
-    myServer.listen(config.restPort, () => {
-        console.log(`REST Server: Running on port ${config.restPort}`);
+
+    server = createServer(router);
+
+    app.use(mainUrl, middleware, router);
+    app.use(mainUrl + '/auth', auth.router);
+    app.use(mainUrl + '/channels', channel.router);
+    app.use(mainUrl + documentMainUrl, doc.router);
+    app.use(mainUrl + '/health', health.router);
+
+    // start listening on the port
+    server = app.listen(restPort, function () {
+        MessageBus.send('log', `Rest server listening on port ${restPort}`);
     });
 }
 
-main();
+/**
+ * @description Ends the REST server
+ * @returns {Promise<void>}
+ */
+export async function stopRestService(): Promise<void> {
+    if (server === undefined) {
+        throw createError('RS-SO1');
+    }
+
+    // close will only call the error event if the server wasn't open when closed
+    // which is checked by the above if.
+    // If server close doesn't finish this means to some connections weren't closed.
+    await server.close();
+}

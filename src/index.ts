@@ -22,6 +22,7 @@ import {
 import {convertIdentityToInstanceOptions} from 'one.models/lib/misc/IdentityExchange';
 import oneModules from 'one.models/lib/generated/oneModules';
 import ConsentModel from 'one.models/lib/models/ConsentModel';
+import {startRestService, stopRestService} from './rest/server';
 
 /**
  * Enable the logger with the specified types.
@@ -102,13 +103,13 @@ function enableLogger(
     await documentModel.init();
 
     // Start REST
-   /* await startRestService(
+    await startRestService(
         connections,
         config.restPort,
         config.hostName,
         config.restPassword,
         config.oneDir
-    );*/
+    );
 
     // Configure shutdown of models
     const shutdown = async () => {
@@ -124,7 +125,7 @@ function enableLogger(
         await documentModel.shutdown().catch(console.error);
 
         MessageBus.send('log', 'Shutdown REST server');
-        // await stopRestService();
+        await stopRestService();
 
         MessageBus.send('log', 'Close instance');
         closeInstance();
