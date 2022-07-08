@@ -44,12 +44,12 @@ export class HealthController {
 
     getUptime() {
         const currentDate = new Date();
-        const years = this.serverUpTime.getFullYear() - currentDate.getFullYear();
-        const months = this.serverUpTime.getMonth() - currentDate.getMonth();
-        const days = this.serverUpTime.getDay() - currentDate.getDay();
-        const hours = this.serverUpTime.getHours() - currentDate.getHours();
-        const minutes = this.serverUpTime.getMinutes() - currentDate.getMinutes();
-        const seconds = this.serverUpTime.getSeconds() - currentDate.getSeconds();
+        const years = currentDate.getFullYear() - this.serverUpTime.getFullYear();
+        const months = currentDate.getMonth() - this.serverUpTime.getMonth();
+        const days = currentDate.getDay() - this.serverUpTime.getDay();
+        const hours = currentDate.getHours() - this.serverUpTime.getHours();
+        const minutes = currentDate.getMinutes() - this.serverUpTime.getMinutes();
+        const seconds = currentDate.getSeconds() - this.serverUpTime.getSeconds();
 
         return `${years} years, ${months} months, ${days} days, ${hours} hours, ${minutes} minutes, ${seconds} seconds`;
     }

@@ -11,7 +11,6 @@
         "install": "node ./build.js",
         "build": "node ./build.js",
         "start": "node lib/index.js start",
-        "server": "node lib/rest/server.js",
         "test": "mocha test/**-test.js --exit"
     },
     "dependencies": {
