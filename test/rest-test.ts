@@ -72,12 +72,12 @@ import {storeUnversionedObject} from '@refinio/one.core/lib/storage-unversioned-
 import {sign} from 'one.models/lib/misc/Signature';
 
 async function importModules(): Promise<VersionedObjectResult<Module>[]> {
-    const modules = Object.keys(oneModules).map((key) => ({
+    const modules = Object.keys(oneModules).map(key => ({
         moduleName: key,
         code: oneModules[key as keyof typeof oneModules]
     }));
     return Promise.all(
-        modules.map((module) =>
+        modules.map(module =>
             createSingleObjectThroughPurePlan(
                 {
                     module: '@one/module-importer',
@@ -273,7 +273,6 @@ describe('Rest test', () => {
         expect(response.header['content-disposition']).to.be.equal(
             `attachment;filename=${expectedDocument.documentName}`
         );
-
         const documentAB = await readBlobAsArrayBuffer(expectedDocument.document);
         expect(parseInt(response.header['content-length'])).to.be.equal(documentAB.byteLength);
         expect(response.status).to.be.equal(200);
