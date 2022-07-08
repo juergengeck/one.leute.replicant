@@ -76,12 +76,12 @@ import {storeUnversionedObject} from '@refinio/one.core/lib/storage-unversioned-
 import {sign} from 'one.models/lib/misc/Signature';
 
 async function importModules(): Promise<VersionedObjectResult<Module>[]> {
-    const modules = Object.keys(oneModules).map((key) => ({
+    const modules = Object.keys(oneModules).map(key => ({
         moduleName: key,
         code: oneModules[key as keyof typeof oneModules]
     }));
     return Promise.all(
-        modules.map((module) =>
+        modules.map(module =>
             createSingleObjectThroughPurePlan(
                 {
                     module: '@one/module-importer',
@@ -334,26 +334,6 @@ async function generateData() {
         randomStrings.push(createRandomString());
     }
     randomStrings = await Promise.all(randomStrings);
-
-    const file = buildTestFile();
-
-    const blobDescriptor = await storeFileWithBlobDescriptor(file);
-
-    const consent: Consent = {
-        $type$: 'Consent',
-        fileReference: blobDescriptor.hash,
-        isoStringDate: new Date().toISOString(),
-        status: 'given'
-    };
-
-    // signing
-    const consentResult = await storeUnversionedObject(consent);
-    const signedConsent = await sign(consentResult.hash);
-
-    // @ts-ignore writeConsent is only called after the channelManger is set
-    dataToBeGenerated.push(
-        channelManager.postToChannel(ConsentModel.channelId, signedConsent.obj, undefined)
-    );
 
     for (let i = 0; i < howMany; i++) {
         dataToBeGenerated.push(

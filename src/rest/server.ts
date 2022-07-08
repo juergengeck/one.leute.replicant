@@ -11,8 +11,7 @@ import {createMessageBus} from '@refinio/one.core/lib/message-bus';
 import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers';
 export const MessageBus = createMessageBus('RestServer');
 
-const router: any = {};
-
+export const mainUrl = '/api/v1';
 let server: http.Server | undefined = undefined;
 
 /**
@@ -45,15 +44,13 @@ export async function startRestService(
 
     const middleware = auth.requestHandler;
 
-    // app.use(mainUrl, middleware, router);
-    app.use(mainUrl + '/auth', auth.router);
+    app.use(mainUrl, middleware);
+    /*app.use(mainUrl + '/auth', auth.router);
     app.use(mainUrl + '/channels', channel.router);
     app.use(mainUrl + documentMainUrl, doc.router);
     app.use(mainUrl + '/health', health.router);
 
-    // add the api documentation
-    app.use(mainUrl + '/docs', express.static(join(process.cwd(), 'assets', 'api.html')));
-
+     */
     // start listening on the port
     server = app.listen(restPort, function () {
         MessageBus.send('log', `Rest server listening on port ${restPort}`);
