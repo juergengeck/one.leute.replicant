@@ -1,4 +1,4 @@
-import type {Request, Response} from 'express';
+import type {Express, Request, Response} from 'express';
 import {OEvent} from 'one.models/lib/misc/OEvent';
 import {createError} from '../errors';
 import {initChannelUtils, retrieveObjectsFromChannelRegistry} from '../utils/channelUtils';
@@ -12,12 +12,13 @@ import type {DocumentController} from './documentController';
  * Sub-Routes can be assigned in the constructor.
  */
 export class ChannelController {
-    public router: any; //= osprey.Router();
+    public router: Express;
 
     // Oldest date ist the start of time 1970 :D
     private defaultTimestamp = 0;
 
-    constructor(documentController: DocumentController) {
+    constructor(router: Express, documentController: DocumentController) {
+        this.router = router;
         // The channel is the main endpoint for data exports.
         // To export binary files like documents some information from the documentController are needed.
         initChannelUtils(documentController);

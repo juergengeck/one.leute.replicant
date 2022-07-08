@@ -1,6 +1,6 @@
 // @ts-ignore
 import jwt from 'jsonwebtoken';
-import type {Request, Response} from 'express';
+import type {Express, Request, Response} from 'express';
 import {createError} from '../errors';
 import type {NextFunction} from 'express';
 
@@ -14,12 +14,13 @@ import type {NextFunction} from 'express';
  * Sub-Routes can be assigned in the constructor.
  */
 export class AuthController {
-    public router: any; // = osprey.Router();
+    public router: Express;
 
     private readonly jwtSecretPhrase: string;
     private readonly restPassword: string;
 
-    constructor(secret: string, restPassword: string) {
+    constructor(router: Express, secret: string, restPassword: string) {
+        this.router = router;
         this.jwtSecretPhrase = secret;
         this.restPassword = restPassword;
         this.requestHandler = this.requestHandler.bind(this);

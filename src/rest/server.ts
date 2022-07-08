@@ -28,11 +28,12 @@ export async function startRestService(
 ): Promise<void> {
     const mainUrl = '/api/v1';
     const documentMainUrl = '/document';
+    const app = express();
 
-    const auth = new AuthController(await createRandomString(), restPassword);
-    const doc = new DocumentController(hostName, mainUrl, documentMainUrl, oneDir);
-    const channel = new ChannelController(doc);
-    const health = new HealthController(connectionsModel, new Date());
+    const auth = new AuthController(app, await createRandomString(), restPassword);
+    const doc = new DocumentController(app, hostName, mainUrl, documentMainUrl, oneDir);
+    const channel = new ChannelController(app, doc);
+    const health = new HealthController(app, connectionsModel, new Date());
 
     /*const middlewareOld = await osprey.loadFile(join(process.cwd(), 'assets', 'api.raml'), {
         security: {
@@ -44,8 +45,7 @@ export async function startRestService(
 
     const middleware = auth.requestHandler;
 
-    const app = express();
-    app.use(mainUrl, middleware, router);
+    // app.use(mainUrl, middleware, router);
     app.use(mainUrl + '/auth', auth.router);
     app.use(mainUrl + '/channels', channel.router);
     app.use(mainUrl + documentMainUrl, doc.router);

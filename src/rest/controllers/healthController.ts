@@ -1,4 +1,4 @@
-import type {Request, Response} from 'express';
+import type {Express, Request, Response} from 'express';
 import {
     ExtractedChumInformation,
     retrieveChumInformation,
@@ -26,12 +26,13 @@ type HealthResponse = {
  * Sub-Routes can be assigned in the constructor.
  */
 export class HealthController {
-    public router: any; // = osprey.Router();
+    public router: Express;
 
     private connectionsModel: ConnectionsModel;
     private readonly serverUpTime: Date;
 
-    constructor(connectionsModel: ConnectionsModel, serverUpTime: Date) {
+    constructor(router: Express, connectionsModel: ConnectionsModel, serverUpTime: Date) {
+        this.router = router;
         this.connectionsModel = connectionsModel;
         this.serverUpTime = serverUpTime;
 

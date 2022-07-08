@@ -1,4 +1,4 @@
-import type {Request, Response} from 'express';
+import type {Express, Request, Response} from 'express';
 import {join} from 'path';
 import {getInstanceIdHash} from '@refinio/one.core/lib/instance';
 import * as fs from 'fs';
@@ -26,14 +26,21 @@ export type RestDocumentInfoResponse = {
  * Sub-Routes can be assigned in the constructor.
  */
 export class DocumentController {
-    public router: any; // = osprey.Router();
+    public router: Express;
 
     private readonly hostName: string;
     private readonly mainUrl: string;
     private readonly documentUrl: string;
     private readonly oneDir: string;
 
-    constructor(hostName: string, mainUrl: string, documentUrl: string, oneDir: string) {
+    constructor(
+        router: Express,
+        hostName: string,
+        mainUrl: string,
+        documentUrl: string,
+        oneDir: string
+    ) {
+        this.router = router;
         this.hostName = hostName;
         this.mainUrl = mainUrl;
         this.documentUrl = documentUrl;
