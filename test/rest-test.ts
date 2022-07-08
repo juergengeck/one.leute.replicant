@@ -17,10 +17,12 @@ import {DummyObjectRecipes} from './utils/createDummyObject';
 import {
     ChannelManager,
     ConnectionsModel,
+    ConsentModel,
     DocumentModel,
     InstancesModel,
     LeuteModel
 } from 'one.models/lib/models';
+import {buildTestFile} from 'one.models/test/_helpers';
 const mainUrl = '/api/v1';
 const authMainUrl = '/auth';
 const authLoginUrl = '/login';
@@ -64,14 +66,18 @@ import {
     DocumentInfo_1_1_0
 } from 'one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0';
 import type {DocumentInfo} from 'one.models/lib/models/DocumentModel';
+import {storeFileWithBlobDescriptor} from 'one.models/lib/misc/storeFileWithBlobDescriptor';
+import type {Consent} from 'one.models/lib/recipes/ConsentRecipes';
+import {storeUnversionedObject} from '@refinio/one.core/lib/storage-unversioned-objects';
+import {sign} from 'one.models/lib/misc/Signature';
 
 async function importModules(): Promise<VersionedObjectResult<Module>[]> {
-    const modules = Object.keys(oneModules).map(key => ({
+    const modules = Object.keys(oneModules).map((key) => ({
         moduleName: key,
         code: oneModules[key as keyof typeof oneModules]
     }));
     return Promise.all(
-        modules.map(module =>
+        modules.map((module) =>
             createSingleObjectThroughPurePlan(
                 {
                     module: '@one/module-importer',
@@ -156,7 +162,6 @@ describe('Rest test', () => {
 
     it('it should get auth token', async () => {
         const response = await agent.post(AUTH_URL).send({password: REST_PASSWORD});
-        console.log(response.error);
         expect(response.status).to.be.equal(200);
         signedAccessToken = response.body.accessToken;
     });
@@ -192,6 +197,19 @@ describe('Rest test', () => {
         expect(response.body.length).to.be.equal(howMany);
         for (const responseItem of response.body) {
             expect(responseItem.fromChannel).to.be.equal('questionnaireResponse');
+        }
+    });
+
+    it('it should return all consents', async () => {
+        // http://localhost:9001/api/v1/channels/export?channelId=consentFile
+        const response = await agent
+            .get(CHANNELS_EXPORT_URL)
+            .set('Authorization', signedAccessToken)
+            .query({channelId: 'consent'});
+        expect(response.status).to.be.equal(200);
+        expect(response.body.length).to.be.equal(1);
+        for (const responseItem of response.body) {
+            expect(responseItem.fromChannel).to.be.equal('consent');
         }
     });
 
@@ -237,6 +255,28 @@ describe('Rest test', () => {
             .set('Authorization', signedAccessToken)
             .query({from: '2020 0716'});
         expect(response.status).to.be.equal(400);
+    });
+
+    it('it should return the saved document', async () => {
+        if (expectedDocument === undefined) {
+            throw new Error('Error: the expected document could not be saved.');
+        }
+        const resourceString = Buffer.from(encodeURI(JSON.stringify(expectedDocument))).toString(
+            'base64'
+        );
+
+        // http://localhost:9001/api/v1/document/{document.dataHash}
+        const response = await agent
+            .get(`${DOCUMENT_URL}/${resourceString}`)
+            .set('Authorization', signedAccessToken);
+        expect(response.header['content-type']).to.be.equal(expectedDocument.mimeType);
+        expect(response.header['content-disposition']).to.be.equal(
+            `attachment;filename=${expectedDocument.documentName}`
+        );
+
+        const documentAB = await readBlobAsArrayBuffer(expectedDocument.document);
+        expect(parseInt(response.header['content-length'])).to.be.equal(documentAB.byteLength);
+        expect(response.status).to.be.equal(200);
     });
 
     it('it should return 404 if the document does not exist', async () => {
@@ -290,6 +330,26 @@ async function generateData() {
         randomStrings.push(createRandomString());
     }
     randomStrings = await Promise.all(randomStrings);
+
+    const file = buildTestFile();
+
+    const blobDescriptor = await storeFileWithBlobDescriptor(file);
+
+    const consent: Consent = {
+        $type$: 'Consent',
+        fileReference: blobDescriptor.hash,
+        isoStringDate: new Date().toISOString(),
+        status: 'given'
+    };
+
+    // signing
+    const consentResult = await storeUnversionedObject(consent);
+    const signedConsent = await sign(consentResult.hash);
+
+    // @ts-ignore writeConsent is only called after the channelManger is set
+    dataToBeGenerated.push(
+        channelManager.postToChannel(ConsentModel.channelId, signedConsent.obj, undefined)
+    );
 
     for (let i = 0; i < howMany; i++) {
         dataToBeGenerated.push(
