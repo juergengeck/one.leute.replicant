@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import type {Express, Request, Response} from 'express';
 import {createError} from '../errors';
 import type {NextFunction} from 'express';
+import {mainUrl} from '../server';
 
 /**
  * This class handles the API login and request authentication.
@@ -26,11 +27,13 @@ export class AuthController {
         this.requestHandler = this.requestHandler.bind(this);
         this.login = this.login.bind(this);
 
-        this.router.post('/login', this.login);
+        this.router.post(mainUrl + '/auth/login', this.login);
+        this.router.use(mainUrl, this.requestHandler);
     }
 
     // login returns an access token which is then used for further requests.
     login(req: Request, res: Response) {
+        console.log('auth login', req.url);
         if (req.body.password !== this.restPassword) {
             return res.status(401).json({error: createError('AC-L1')});
         }
@@ -48,6 +51,7 @@ export class AuthController {
     // This handler is used as middleware and will be called on all API endpoints configured
     // with "securedBy: basic_auth"
     requestHandler(req: Request, res: Response, next: NextFunction) {
+        console.log('auth requestHandler', req.url);
         if (req.headers.authorization == null) {
             return res.status(401).json({error: createError('AC-V1')});
         }

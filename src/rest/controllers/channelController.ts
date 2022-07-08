@@ -3,6 +3,7 @@ import {OEvent} from 'one.models/lib/misc/OEvent';
 import {createError} from '../errors';
 import {initChannelUtils, retrieveObjectsFromChannelRegistry} from '../utils/channelUtils';
 import type {DocumentController} from './documentController';
+import {mainUrl} from '../server';
 
 /**
  * This class handles the channels, which are used to facilitate most data exports.
@@ -25,7 +26,8 @@ export class ChannelController {
 
         this.export = this.export.bind(this);
 
-        this.router.get('/export', this.export);
+        this.router.use(mainUrl + '/channels', this.export);
+        this.router.get(mainUrl + 'channels/export', this.export);
     }
 
     /**
@@ -36,6 +38,7 @@ export class ChannelController {
      * @param res
      */
     async export(req: Request, res: Response) {
+        console.log('channel export', req.url);
         const {from, channelId} = req.query;
 
         // create a new onCancel event on every request - pass it to the iterator

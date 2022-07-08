@@ -8,6 +8,7 @@ import type {DocumentInfo} from 'one.models/lib/recipes/DocumentRecipes/Document
 import {AcceptedMimeType} from 'one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0';
 import type {SHA256Hash} from '@refinio/one.core/lib/util/type-checks';
 import type {BLOB} from '@refinio/one.core/lib/recipes';
+import {mainUrl} from '../server';
 
 export type RestDocumentInfoResponse = {
     $type$: 'DocumentInfo_1_1_0';
@@ -48,10 +49,13 @@ export class DocumentController {
         this.createDocumentBlobUrl = this.createDocumentBlobUrl.bind(this);
         this.getDocument = this.getDocument.bind(this);
 
-        this.router.get('/{resourceString}', this.getDocument);
+        this.router.use(mainUrl + documentUrl, this.getDocument);
+        this.router.get(mainUrl + documentUrl + '/{resourceString}', this.getDocument);
     }
 
     getDocument(req: Request, res: Response) {
+        console.log('document getDocument', req.url);
+
         const instanceIdHash = getInstanceIdHash();
 
         const {resourceString} = req.params;

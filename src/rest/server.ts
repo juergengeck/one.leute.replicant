@@ -25,14 +25,14 @@ export async function startRestService(
     restPassword: string,
     oneDir: string
 ): Promise<void> {
-    const mainUrl = '/api/v1';
     const documentMainUrl = '/document';
     const app = express();
+    app.use(express.json());
 
     const auth = new AuthController(app, await createRandomString(), restPassword);
     const doc = new DocumentController(app, hostName, mainUrl, documentMainUrl, oneDir);
     const channel = new ChannelController(app, doc);
-    const health = new HealthController(app, connectionsModel, new Date());
+    new HealthController(app, connectionsModel, new Date());
 
     /*const middlewareOld = await osprey.loadFile(join(process.cwd(), 'assets', 'api.raml'), {
         security: {
@@ -42,15 +42,12 @@ export async function startRestService(
         }
     });*/
 
-    const middleware = auth.requestHandler;
+    // app.use(mainUrl, auth.requestHandler);
 
-    app.use(mainUrl, middleware);
-    /*app.use(mainUrl + '/auth', auth.router);
-    app.use(mainUrl + '/channels', channel.router);
-    app.use(mainUrl + documentMainUrl, doc.router);
+    /* app.use(mainUrl + documentMainUrl, doc.router);
     app.use(mainUrl + '/health', health.router);
-
      */
+
     // start listening on the port
     server = app.listen(restPort, function () {
         MessageBus.send('log', `Rest server listening on port ${restPort}`);

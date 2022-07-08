@@ -7,6 +7,7 @@ import {
 import {createError} from '../errors';
 import type {ConnectionsModel} from 'one.models/lib/models';
 import {createMessageBus} from '@refinio/one.core/lib/message-bus';
+import {mainUrl} from '../server';
 export const MessageBus = createMessageBus('HealthController');
 
 type HealthResponse = {
@@ -38,7 +39,7 @@ export class HealthController {
 
         this.getHealth = this.getHealth.bind(this);
 
-        this.router.get('/', this.getHealth);
+        this.router.get(mainUrl + '/health', this.getHealth);
     }
 
     getUptime() {
@@ -55,6 +56,8 @@ export class HealthController {
 
     // Returns some server statistics like ongoing connections, update etc. see HealthResponse
     async getHealth(req: Request, res: Response) {
+        console.log('health getHealth', req.url);
+
         try {
             const extractedChumInfo = await retrieveChumInformation(
                 this.connectionsModel.connectionsInfo()

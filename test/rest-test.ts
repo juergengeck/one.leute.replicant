@@ -156,6 +156,7 @@ describe('Rest test', () => {
 
     it('it should get auth token', async () => {
         const response = await agent.post(AUTH_URL).send({password: REST_PASSWORD});
+        console.log(response.error);
         expect(response.status).to.be.equal(200);
         signedAccessToken = response.body.accessToken;
     });
@@ -191,19 +192,6 @@ describe('Rest test', () => {
         expect(response.body.length).to.be.equal(howMany);
         for (const responseItem of response.body) {
             expect(responseItem.fromChannel).to.be.equal('questionnaireResponse');
-        }
-    });
-
-    it('it should return all consents', async () => {
-        // http://localhost:9001/api/v1/channels/export?channelId=consentFile
-        const response = await agent
-            .get(CHANNELS_EXPORT_URL)
-            .set('Authorization', signedAccessToken)
-            .query({channelId: 'consent'});
-        expect(response.status).to.be.equal(200);
-        expect(response.body.length).to.be.equal(1);
-        for (const responseItem of response.body) {
-            expect(responseItem.fromChannel).to.be.equal('consent');
         }
     });
 
@@ -249,28 +237,6 @@ describe('Rest test', () => {
             .set('Authorization', signedAccessToken)
             .query({from: '2020 0716'});
         expect(response.status).to.be.equal(400);
-    });
-
-    it('it should return the saved document', async () => {
-        if (expectedDocument === undefined) {
-            throw new Error('Error: the expected document could not be saved.');
-        }
-        const resourceString = Buffer.from(encodeURI(JSON.stringify(expectedDocument))).toString(
-            'base64'
-        );
-
-        // http://localhost:9001/api/v1/document/{document.dataHash}
-        const response = await agent
-            .get(`${DOCUMENT_URL}/${resourceString}`)
-            .set('Authorization', signedAccessToken);
-        expect(response.header['content-type']).to.be.equal(expectedDocument.mimeType);
-        expect(response.header['content-disposition']).to.be.equal(
-            `attachment;filename=${expectedDocument.documentName}`
-        );
-
-        const documentAB = await readBlobAsArrayBuffer(expectedDocument.document);
-        expect(parseInt(response.header['content-length'])).to.be.equal(documentAB.byteLength);
-        expect(response.status).to.be.equal(200);
     });
 
     it('it should return 404 if the document does not exist', async () => {
