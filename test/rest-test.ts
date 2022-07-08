@@ -1,7 +1,3 @@
-/**
- * @author Sebastian Șandru <sebastian@refinio.net>
- */
-
 import {startRestService} from '../lib/rest/server';
 import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers';
 import chai, {expect} from 'chai';
@@ -21,12 +17,10 @@ import {DummyObjectRecipes} from './utils/createDummyObject';
 import {
     ChannelManager,
     ConnectionsModel,
-    ConsentModel,
     DocumentModel,
     InstancesModel,
     LeuteModel
 } from 'one.models/lib/models';
-import {buildTestFile} from 'one.models/test/_helpers';
 const mainUrl = '/api/v1';
 const authMainUrl = '/auth';
 const authLoginUrl = '/login';
@@ -70,10 +64,6 @@ import {
     DocumentInfo_1_1_0
 } from 'one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0';
 import type {DocumentInfo} from 'one.models/lib/models/DocumentModel';
-import {storeFileWithBlobDescriptor} from 'one.models/lib/misc/storeFileWithBlobDescriptor';
-import type {Consent} from 'one.models/lib/recipes/ConsentRecipes';
-import {storeUnversionedObject} from '@refinio/one.core/lib/storage-unversioned-objects';
-import {sign} from 'one.models/lib/misc/Signature';
 
 async function importModules(): Promise<VersionedObjectResult<Module>[]> {
     const modules = Object.keys(oneModules).map(key => ({
