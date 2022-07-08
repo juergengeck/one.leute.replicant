@@ -1,24 +1,20 @@
+import express from 'express';
 import {DocumentController} from './controllers/documentController';
 import {AuthController} from './controllers/authController';
 import {ChannelController} from './controllers/channelController';
 import {HealthController} from './controllers/healthController';
-import {createServer} from 'http';
+import type * as http from 'http';
+import {join} from 'path';
 import {createError} from './errors';
 import type {ConnectionsModel} from 'one.models/lib/models';
 import {createMessageBus} from '@refinio/one.core/lib/message-bus';
 import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers';
-import type {IncomingMessage, ServerResponse} from 'http';
 export const MessageBus = createMessageBus('RestServer');
+
+const router: any = {};
 
 let server: http.Server | undefined = undefined;
 
-function router(req: IncomingMessage, res: ServerResponse) {
-    // todo authentication
-    const middleware = (input: any) => input;
-
-    if (req.method == 'POST' && req.url == '/api/v1/auth/login') {
-    }
-}
 /**
  * @description Starts the REST server
  * @returns {void}
@@ -38,15 +34,25 @@ export async function startRestService(
     const channel = new ChannelController(doc);
     const health = new HealthController(connectionsModel, new Date());
 
+    /*const middlewareOld = await osprey.loadFile(join(process.cwd(), 'assets', 'api.raml'), {
+        security: {
+            basic_auth: function () {
+                return {handler: () => auth.requestHandler};
+            }
+        }
+    });*/
 
+    const middleware = auth.requestHandler;
 
-    server = createServer(router);
-
+    const app = express();
     app.use(mainUrl, middleware, router);
     app.use(mainUrl + '/auth', auth.router);
     app.use(mainUrl + '/channels', channel.router);
     app.use(mainUrl + documentMainUrl, doc.router);
     app.use(mainUrl + '/health', health.router);
+
+    // add the api documentation
+    app.use(mainUrl + '/docs', express.static(join(process.cwd(), 'assets', 'api.html')));
 
     // start listening on the port
     server = app.listen(restPort, function () {
