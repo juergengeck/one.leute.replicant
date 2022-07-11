@@ -8,3 +8,5 @@ config.json
 /OneDB
 leute.id.json
 leute_secret.id.json
+test/testDb
+*.tsbuildinfo
