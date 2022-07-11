@@ -54,11 +54,7 @@ export class DocumentController {
     }
 
     getDocument(req: Request, res: Response) {
-        console.log('document getDocument', req.url);
-
         const instanceIdHash = getInstanceIdHash();
-
-        const {resourceString} = req.params;
 
         if (!instanceIdHash) {
             res.status(500).json({error: createError('DC-E1')});
@@ -66,9 +62,17 @@ export class DocumentController {
         }
 
         try {
+            const resourceString = req.url.split('/')[1];
+
+            if (!resourceString) {
+                res.status(500).json({error: createError('DC-E2')});
+                return;
+            }
+
             const document = JSON.parse(
                 decodeURI(Buffer.from(resourceString, 'base64').toString('ascii'))
             );
+
             const pathToDocument = join(
                 process.cwd(),
                 this.oneDir,
@@ -79,7 +83,7 @@ export class DocumentController {
 
             /** check if the blob exists **/
             if (!fs.existsSync(pathToDocument)) {
-                res.status(404).json({error: createError('DC-E2')});
+                res.status(404).json({error: createError('DC-E3')});
                 return;
             }
 
@@ -93,12 +97,12 @@ export class DocumentController {
         } catch (e) {
             /** if {@link JSON.parse} returns an error **/
             if (e instanceof SyntaxError) {
-                res.status(400).json({error: createError('DC-E3')});
+                res.status(400).json({error: createError('DC-E4')});
                 return;
             }
 
             /** unknown internal error **/
-            res.status(500).json({error: createError('DC-E4')});
+            res.status(500).json({error: createError('DC-E5')});
         }
     }
 

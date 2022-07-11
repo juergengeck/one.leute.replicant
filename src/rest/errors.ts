@@ -36,9 +36,10 @@ const ERRORS = {
     'CC-E1': 'Internal Server Error.',
 
     'DC-E1': 'The ONE instance got shut down. The system may not be fully available.',
-    'DC-E2': 'The requested document was not found.',
-    'DC-E3': 'The request is invalid.',
-    'DC-E4': 'Internal Server Error.',
+    'DC-E2': 'The request missed required information.',
+    'DC-E3': 'The requested document was not found.',
+    'DC-E4': 'The request is invalid.',
+    'DC-E5': 'Internal Server Error.',
 
     'HC-E1': 'An Error occurred in ONE. The system may not be fully available.',
 
