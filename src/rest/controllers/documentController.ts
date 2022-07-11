@@ -8,7 +8,6 @@ import type {DocumentInfo} from 'one.models/lib/recipes/DocumentRecipes/Document
 import {AcceptedMimeType} from 'one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0';
 import type {SHA256Hash} from '@refinio/one.core/lib/util/type-checks';
 import type {BLOB} from '@refinio/one.core/lib/recipes';
-import {mainUrl} from '../server';
 
 export type RestDocumentInfoResponse = {
     $type$: 'DocumentInfo_1_1_0';

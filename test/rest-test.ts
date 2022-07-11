@@ -29,6 +29,7 @@ const authLoginUrl = '/login';
 const channelsMainUrl = '/channels';
 const channelsExportUrl = '/export';
 const documentUrl = '/document';
+const healthUrl = '/health';
 // REST Server
 const PORT = 9004;
 const HOST_NAME = 'replicant.smiler.dev.refinio.one';
@@ -40,6 +41,7 @@ const BASE_URL = 'localhost:' + PORT;
 const AUTH_URL = mainUrl + authMainUrl + authLoginUrl;
 const CHANNELS_EXPORT_URL = mainUrl + channelsMainUrl + channelsExportUrl;
 const DOCUMENT_URL = mainUrl + documentUrl;
+const HEALTH_URL = mainUrl + healthUrl;
 const agent = chai.use(chaiHttp).request(BASE_URL);
 
 // TEST Data
@@ -296,15 +298,29 @@ describe('Rest test', () => {
         expect(response.status).to.be.equal(404);
     });
 
-    it('it should return 400 if bad request', async () => {
+    it('it should return expected errors for a bad document requests', async () => {
+        // no hash given
+        const resNoHash = await agent
+            .get(`${DOCUMENT_URL}`)
+            .set('Authorization', signedAccessToken);
+        expect(resNoHash.status).to.be.equal(500);
+        expect(JSON.parse(resNoHash.error.text).error.code).to.equal('DC-E2');
+
         // fake blob hash
         const resourceString = 'd59478636e836a8a9886101026551afa6abd1b4c87b1f4e90c8c285746009bf6';
         // http://localhost:9001/api/v1/document/{document.dataHash}
-        const response = await agent
+        const resFakeHash = await agent
             .get(`${DOCUMENT_URL}/${resourceString}`)
             .set('Authorization', signedAccessToken);
 
-        expect(response.status).to.be.equal(400);
+        expect(resFakeHash.status).to.be.equal(400);
+    });
+
+    it('it should return health information.', async () => {
+        // http://localhost:9001/api/v1/health
+        const response = await agent.get(HEALTH_URL).set('Authorization', signedAccessToken);
+        expect(response.status).to.be.equal(200);
+        expect(response.body.hasOwnProperty('uptime')).to.be.true;
     });
 
     it('it should return all channel entries', async () => {
