@@ -56,8 +56,6 @@ export class HealthController {
 
     // Returns some server statistics like ongoing connections, update etc. see HealthResponse
     async getHealth(req: Request, res: Response) {
-        console.log('health getHealth', req.url);
-
         try {
             const extractedChumInfo = await retrieveChumInformation(
                 this.connectionsModel.connectionsInfo()

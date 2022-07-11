@@ -38,7 +38,6 @@ export class ChannelController {
      * @param res
      */
     async export(req: Request, res: Response) {
-        console.log('channel export', req.url);
         const {from, channelId} = req.query;
 
         // create a new onCancel event on every request - pass it to the iterator
