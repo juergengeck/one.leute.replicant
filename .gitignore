@@ -12,7 +12,6 @@ test/*.d.ts
 test/**/*.d.ts
 test/*.d.ts.map
 test/**/*.d.ts.map
-test/testStorage
 test/testDb
 
 # Important unignores
