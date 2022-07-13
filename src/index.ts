@@ -1,6 +1,4 @@
 import {createMessageBus} from '@refinio/one.core/lib/message-bus';
-const MessageBus = createMessageBus('index.ts');
-
 import {start} from '@refinio/one.core/lib/logger';
 import {
     ChannelManager,
@@ -23,6 +21,8 @@ import {convertIdentityToInstanceOptions} from 'one.models/lib/misc/IdentityExch
 import oneModules from 'one.models/lib/generated/oneModules';
 import ConsentModel from 'one.models/lib/models/ConsentModel';
 import {startRestService, stopRestService} from './rest/server';
+
+const MessageBus = createMessageBus('index.ts');
 
 /**
  * Enable the logger with the specified types.
