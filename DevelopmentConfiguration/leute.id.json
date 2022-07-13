@@ -1,0 +1,9 @@
+{
+    "type": "public",
+    "personEmail": "PwV15irB8Yq-Mlm8Y6Ru1kq0uIaji2VHDtIgZoMJETFursl4bLGCwY_G3XkAYAa7",
+    "instanceName": "TF_SoFcZjiu3a2GD2fYbn7T-ngBMOrKFmgAUafFbV84eTLbjFGeGGoTjd-adGFOx",
+    "personKeyPublic": "6a6b5b9d60cc6b743ccbf5063f46bf57bf460d6c7d5b60e05a452b8db5c71c74",
+    "personSignKeyPublic": "e73fd96b903b35f9cf954750103e98a07f485cb20c0c982b07065bf6bc9824ae",
+    "instanceKeyPublic": "38447fea4a948e836ce443e1b2a17486ee3c91f72710efeaa55971a0a1a3b050",
+    "commServerUrl": "wss://comm10.dev.refinio.one"
+}

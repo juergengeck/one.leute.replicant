@@ -52,7 +52,7 @@ jobs:
             - name: Package zip
               run: |
                   cd ..              
-                  tar -czvf ${{steps.release_info.outputs.filename}} ${{ github.event.repository.name }}/lib
+                  tar -czvf ${{steps.release_info.outputs.filename}} ${{ github.event.repository.name }}/lib ${{github.event.repository.name}}/node_modules
                   mv ${{steps.release_info.outputs.filename}} ${{ github.event.repository.name }}/
 
             - name: Upload to s3
