@@ -1,12 +1,36 @@
+#########
+# Project specific
+#########
 /node_modules
-/.idea
-/build
 config.json
-/lib
-/test/**/*.d.ts*
-/test/**/*.js
-/OneDB
 leute.id.json
 leute_secret.id.json
+
+test/*.js
+test/**/*.js
+test/*.d.ts
+test/**/*.d.ts
+test/*.d.ts.map
+test/**/*.d.ts.map
+test/testStorage
 test/testDb
+
+# Important unignores
+!test/@OneObjectInterfaces.d.ts
+
+# ONE Database
+/OneDB
+
+# Generated code
+/lib
 *.tsbuildinfo
+
+#########
+# Node.js
+#########
+node_modules
+*.log
+npm-debug.log*
+
+# Webstorm
+/.idea
