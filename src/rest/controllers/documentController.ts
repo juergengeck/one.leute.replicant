@@ -1,11 +1,11 @@
 import type {Express, Request, Response} from 'express';
 import {join} from 'path';
 import {getInstanceIdHash} from '@refinio/one.core/lib/instance';
-import * as fs from 'fs';
+import {existsSync} from 'fs';
 import {createError} from '../errors';
 import type {DocumentInfo_1_1_0} from 'one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0';
-import type {DocumentInfo} from 'one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_0_0';
 import {AcceptedMimeType} from 'one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0';
+import type {DocumentInfo} from 'one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_0_0';
 import type {SHA256Hash} from '@refinio/one.core/lib/util/type-checks';
 import type {BLOB} from '@refinio/one.core/lib/recipes';
 
@@ -81,7 +81,7 @@ export class DocumentController {
             );
 
             /** check if the blob exists **/
-            if (!fs.existsSync(pathToDocument)) {
+            if (!existsSync(pathToDocument)) {
                 res.status(404).json({error: createError('DC-E3')});
                 return;
             }

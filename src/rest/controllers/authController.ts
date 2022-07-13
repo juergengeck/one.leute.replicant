@@ -1,8 +1,7 @@
 // @ts-ignore
 import jwt from 'jsonwebtoken';
-import type {Express, Request, Response} from 'express';
+import type {Express, NextFunction, Request, Response} from 'express';
 import {createError} from '../errors';
-import type {NextFunction} from 'express';
 import {mainUrl} from '../server';
 
 /**

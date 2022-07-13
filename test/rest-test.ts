@@ -13,7 +13,6 @@ import RecipesExperimental from 'one.models/lib/recipes/recipes-experimental';
 import CertificateRecipes from 'one.models/lib/recipes/CertificateRecipes';
 import SignatureRecipes, {SignatureReverseMaps} from 'one.models/lib/recipes/SignatureRecipes';
 import MetaObjectMapRecipes from 'one.models/lib/recipes/MetaObjectMapRecipes';
-import {DummyObjectRecipes} from './utils/createDummyObject';
 import {
     ChannelManager,
     ConnectionsModel,
@@ -110,7 +109,6 @@ describe('Rest test', () => {
                 ...CertificateRecipes,
                 ...SignatureRecipes,
                 ...MetaObjectMapRecipes,
-                ...DummyObjectRecipes
             ],
             initiallyEnabledReverseMapTypes: new Map([...SignatureReverseMaps])
         });

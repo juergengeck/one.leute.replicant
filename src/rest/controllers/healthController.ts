@@ -8,6 +8,7 @@ import {createError} from '../errors';
 import type {ConnectionsModel} from 'one.models/lib/models';
 import {createMessageBus} from '@refinio/one.core/lib/message-bus';
 import {mainUrl} from '../server';
+
 export const MessageBus = createMessageBus('HealthController');
 
 type HealthResponse = {

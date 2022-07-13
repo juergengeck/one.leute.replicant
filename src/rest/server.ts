@@ -4,11 +4,11 @@ import {AuthController} from './controllers/authController';
 import {ChannelController} from './controllers/channelController';
 import {HealthController} from './controllers/healthController';
 import type * as http from 'http';
-import {join} from 'path';
 import {createError} from './errors';
 import type {ConnectionsModel} from 'one.models/lib/models';
 import {createMessageBus} from '@refinio/one.core/lib/message-bus';
 import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers';
+
 export const MessageBus = createMessageBus('RestServer');
 
 export const mainUrl = '/api/v1';

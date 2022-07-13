@@ -1,5 +1,5 @@
-import {getAllVersionMapEntries, getObject} from '@refinio/one.core/lib/storage';
 import type {VersionMapEntry} from '@refinio/one.core/lib/storage';
+import {getAllVersionMapEntries, getObject} from '@refinio/one.core/lib/storage';
 import type {
     ChannelEntry,
     ChannelInfo,
@@ -7,18 +7,19 @@ import type {
 } from 'one.models/lib/recipes/ChannelRecipes';
 import type {OneObjectTypes, Person} from '@refinio/one.core/lib/recipes';
 import type {SHA256Hash, SHA256IdHash} from '@refinio/one.core/lib/util/type-checks';
-import type {QuestionnaireResponses} from 'one.models/lib/recipes/QuestionnaireRecipes/QuestionnaireResponseRecipes';
+import type {
+    QuestionnaireResponse,
+    QuestionnaireResponseItem,
+    QuestionnaireResponses
+} from 'one.models/lib/recipes/QuestionnaireRecipes/QuestionnaireResponseRecipes';
 import {calculateIdHashOfObj} from '@refinio/one.core/lib/util/object';
 import {getNthVersionMapHash} from '@refinio/one.core/lib/version-map-query';
 import {ChannelManager} from 'one.models/lib/models';
-import type {
-    QuestionnaireResponse,
-    QuestionnaireResponseItem
-} from 'one.models/lib/recipes/QuestionnaireRecipes/QuestionnaireResponseRecipes';
 import type {OEvent} from 'one.models/lib/misc/OEvent';
 import {createError} from '../errors';
 import type {DocumentController, RestDocumentInfoResponse} from '../controllers/documentController';
 import {createMessageBus} from '@refinio/one.core/lib/message-bus';
+
 export const MessageBus = createMessageBus('ChannelUtils');
 
 /**
