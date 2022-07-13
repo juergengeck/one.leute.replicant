@@ -8,6 +8,7 @@ import {createError} from '../errors';
 import type {ConnectionsModel} from 'one.models/lib/models';
 import {createMessageBus} from '@refinio/one.core/lib/message-bus';
 import {mainUrl} from '../server';
+import {intervalToDuration} from 'date-fns';
 
 export const MessageBus = createMessageBus('HealthController');
 
@@ -44,13 +45,10 @@ export class HealthController {
     }
 
     getUptime() {
-        const currentDate = new Date();
-        const years = currentDate.getFullYear() - this.serverUpTime.getFullYear();
-        const months = currentDate.getMonth() - this.serverUpTime.getMonth();
-        const days = currentDate.getDay() - this.serverUpTime.getDay();
-        const hours = currentDate.getHours() - this.serverUpTime.getHours();
-        const minutes = currentDate.getMinutes() - this.serverUpTime.getMinutes();
-        const seconds = currentDate.getSeconds() - this.serverUpTime.getSeconds();
+        const {days, hours, minutes, months, seconds, years} = intervalToDuration({
+            start: this.serverUpTime,
+            end: new Date()
+        });
 
         return `${years} years, ${months} months, ${days} days, ${hours} hours, ${minutes} minutes, ${seconds} seconds`;
     }
