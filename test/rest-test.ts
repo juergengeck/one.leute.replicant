@@ -1,13 +1,23 @@
-import {startRestService} from '../lib/rest/server';
-import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers';
+// third party deps
 import chai, {expect} from 'chai';
 import chaiHttp from 'chai-http';
-import {stopRestService} from '../lib/rest/server';
+
+// core
+import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers';
 import {
     closeAndDeleteCurrentInstance,
     getInstanceOwnerIdHash,
     initInstance
 } from '@refinio/one.core/lib/instance';
+import {
+    createSingleObjectThroughPurePlan,
+    readBlobAsArrayBuffer,
+    VERSION_UPDATES,
+    VersionedObjectResult
+} from '@refinio/one.core/lib/storage';
+import type {Module} from '@refinio/one.core/lib/recipes';
+
+// models
 import RecipesStable from 'one.models/lib/recipes/recipes-stable';
 import RecipesExperimental from 'one.models/lib/recipes/recipes-experimental';
 import CertificateRecipes from 'one.models/lib/recipes/CertificateRecipes';
@@ -22,13 +32,20 @@ import {
     LeuteModel
 } from 'one.models/lib/models';
 import {buildTestFile} from 'one.models/test/_helpers';
-const mainUrl = '/api/v1';
-const authMainUrl = '/auth';
-const authLoginUrl = '/login';
-const channelsMainUrl = '/channels';
-const channelsExportUrl = '/export';
-const documentUrl = '/document';
-const healthUrl = '/health';
+import oneModules from 'one.models/lib/generated/oneModules';
+import {
+    AcceptedMimeType,
+    DocumentInfo_1_1_0
+} from 'one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0';
+import type {DocumentInfo} from 'one.models/lib/models/DocumentModel';
+import {storeFileWithBlobDescriptor} from 'one.models/lib/misc/storeFileWithBlobDescriptor';
+import type {Consent} from 'one.models/lib/recipes/ConsentRecipes';
+import {storeUnversionedObject} from '@refinio/one.core/lib/storage-unversioned-objects';
+import {sign} from 'one.models/lib/misc/Signature';
+
+// local
+import {startRestService, stopRestService} from '../lib/rest/server';
+
 // REST Server
 const PORT = 9004;
 const HOST_NAME = 'replicant.smiler.dev.refinio.one';
@@ -36,6 +53,13 @@ const REST_PASSWORD = 'ForTestPurposesOnly;)';
 let signedAccessToken = '';
 
 // URLS
+const mainUrl = '/api/v1';
+const authMainUrl = '/auth';
+const authLoginUrl = '/login';
+const channelsMainUrl = '/channels';
+const channelsExportUrl = '/export';
+const documentUrl = '/document';
+const healthUrl = '/health';
 const BASE_URL = 'localhost:' + PORT;
 const AUTH_URL = mainUrl + authMainUrl + authLoginUrl;
 const CHANNELS_EXPORT_URL = mainUrl + channelsMainUrl + channelsExportUrl;
@@ -53,24 +77,6 @@ let leute: LeuteModel;
 let connections: ConnectionsModel;
 let channelManager: ChannelManager;
 let documentModel: DocumentModel;
-
-import oneModules from 'one.models/lib/generated/oneModules';
-import {
-    createSingleObjectThroughPurePlan,
-    VERSION_UPDATES,
-    VersionedObjectResult,
-    readBlobAsArrayBuffer
-} from '@refinio/one.core/lib/storage';
-import type {Module} from '@refinio/one.core/lib/recipes';
-import {
-    AcceptedMimeType,
-    DocumentInfo_1_1_0
-} from 'one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0';
-import type {DocumentInfo} from 'one.models/lib/models/DocumentModel';
-import {storeFileWithBlobDescriptor} from 'one.models/lib/misc/storeFileWithBlobDescriptor';
-import type {Consent} from 'one.models/lib/recipes/ConsentRecipes';
-import {storeUnversionedObject} from '@refinio/one.core/lib/storage-unversioned-objects';
-import {sign} from 'one.models/lib/misc/Signature';
 
 async function importModules(): Promise<VersionedObjectResult<Module>[]> {
     const modules = Object.keys(oneModules).map(key => ({
@@ -108,7 +114,7 @@ describe('Rest test', () => {
                 ...RecipesExperimental,
                 ...CertificateRecipes,
                 ...SignatureRecipes,
-                ...MetaObjectMapRecipes,
+                ...MetaObjectMapRecipes
             ],
             initiallyEnabledReverseMapTypes: new Map([...SignatureReverseMaps])
         });
