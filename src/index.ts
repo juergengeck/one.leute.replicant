@@ -19,7 +19,6 @@ import {
 } from 'one.models/lib/misc/IdentityExchange-fs';
 import {convertIdentityToInstanceOptions} from 'one.models/lib/misc/IdentityExchange';
 import oneModules from 'one.models/lib/generated/oneModules';
-import ConsentModel from 'one.models/lib/models/ConsentModel';
 import {startRestService, stopRestService} from './rest/server';
 
 const MessageBus = createMessageBus('index.ts');
@@ -87,7 +86,6 @@ function enableLogger(
     // Construct models for the REST interface
     const channelManager = new ChannelManager();
     const questionnaires = new QuestionnaireModel(channelManager);
-    const consent = new ConsentModel();
     const documentModel = new DocumentModel(channelManager);
 
     // Initialize models
@@ -99,7 +97,6 @@ function enableLogger(
     // Initialize models needed for the REST interface
     await channelManager.init(getInstanceOwnerIdHash());
     await questionnaires.init();
-    await consent.init(channelManager);
     await documentModel.init();
 
     // Start REST
@@ -121,7 +118,6 @@ function enableLogger(
         // Shutdown REST models
         await channelManager.shutdown().catch(console.error);
         await questionnaires.shutdown().catch(console.error);
-        await consent.shutdown().catch(console.error);
         await documentModel.shutdown().catch(console.error);
 
         MessageBus.send('log', 'Shutdown REST server');
