@@ -49,6 +49,10 @@ import type {
     RestQuestionnaireResponse,
     RestQuestionnaireResponseItem
 } from '../lib/rest/utils/channelUtils';
+import type {
+    ChannelEntryRestResponse,
+    RestQuestionnaireResponses
+} from '../src/rest/utils/channelUtils';
 
 // REST Server
 const PORT = 9004;
@@ -218,9 +222,21 @@ describe('Rest test', () => {
             .get(CHANNELS_EXPORT_URL)
             .set('Authorization', authResponse.body.accessToken)
             .query({channelId: 'questionnaireResponse'});
-        console.log(response.body);
-        const restQuestionnaireResponse: RestQuestionnaireResponse = response.body[0];
-        console.log(restQuestionnaireResponse);
+        const channelEntryRestResponse: ChannelEntryRestResponse = response.body[0];
+        const restQuestionnaireResponses: RestQuestionnaireResponses =
+            channelEntryRestResponse.data as RestQuestionnaireResponses;
+
+        for (const restQuestionnaireResponse of restQuestionnaireResponses.response) {
+            for (const item of restQuestionnaireResponse.item) {
+                // the following checks depend on the Questionnaire used in this test. If it is edited they would change.
+                if (item.linkId == 'topicsInt') {
+                    console.log(item);
+                }
+                if (item.linkId == 'petsChoice') {
+                    console.log(item);
+                }
+            }
+        }
     });
 
     it('it should return all consents', async () => {
