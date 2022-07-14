@@ -7,11 +7,6 @@ import type {
 } from 'one.models/lib/recipes/ChannelRecipes';
 import type {OneObjectTypes, Person} from '@refinio/one.core/lib/recipes';
 import type {SHA256Hash, SHA256IdHash} from '@refinio/one.core/lib/util/type-checks';
-import type {
-    QuestionnaireResponse,
-    QuestionnaireResponseItem,
-    QuestionnaireResponses
-} from 'one.models/lib/recipes/QuestionnaireRecipes/QuestionnaireResponseRecipes';
 import {calculateIdHashOfObj} from '@refinio/one.core/lib/util/object';
 import {getNthVersionMapHash} from '@refinio/one.core/lib/version-map-query';
 import {ChannelManager} from 'one.models/lib/models';
@@ -45,32 +40,13 @@ async function consumeChannelChain(
     return objects;
 }
 
-type ChannelEntryRestResponse = {
+export type ChannelEntryRestResponse = {
     syncTime: string;
     creationTime: string;
     fromChannel: string;
     dataHash: SHA256Hash<ChannelEntry>;
     patient: SHA256IdHash<Person>;
-    data: OneObjectTypes | RestQuestionnaireResponses | RestDocumentInfoResponse;
-};
-
-type RestQuestionnaireResponseItem = {
-    linkId: string;
-    answer: string;
-};
-
-type RestQuestionnaireResponse = {
-    resourceType: 'RestQuestionnaireResponse';
-    questionnaire: QuestionnaireResponse['questionnaire'];
-    status: QuestionnaireResponse['status'];
-    item: RestQuestionnaireResponseItem[];
-};
-
-type RestQuestionnaireResponses = {
-    $type$: 'RestQuestionnaireResponses';
-    name?: QuestionnaireResponses['name'];
-    type?: QuestionnaireResponses['type'];
-    response: RestQuestionnaireResponse[];
+    data: OneObjectTypes | RestDocumentInfoResponse;
 };
 
 let documentController: DocumentController;
@@ -225,98 +201,6 @@ export async function* retrieveObjectsFromChannelRegistry(
 }
 
 /**
- * This function recursively follows all items nested in the toplevel item and
- * adds them to the itemsAccumulator array.
- * @param topLevelItem
- * @param itemsAccumulator
- */
-function flattenItems(
-    topLevelItem: QuestionnaireResponseItem[],
-    itemsAccumulator: QuestionnaireResponseItem[]
-) {
-    for (const item of topLevelItem) {
-        if (item.item) {
-            flattenItems(item.item, itemsAccumulator);
-        } else {
-            itemsAccumulator.push(item);
-        }
-    }
-}
-
-/**
- * This function transforms from a ONE QuestionnaireResponse to the required REST response
- * The important changes are the QuestionnaireResponseItem answers
- * - From a answer array in ONE to a single specific answer.
- * - All nested answers are brought to the same toplevel.
- *
- * @param questionnaireResponses
- */
-export function transformToRestQuestionnaireResponse(
-    questionnaireResponses: QuestionnaireResponses
-): RestQuestionnaireResponses {
-    const response: RestQuestionnaireResponse[] = questionnaireResponses.response.map(
-        questionnaireResponse => {
-            // get all nested answers to the same level
-            const flatQuestionnaireResponseItems: QuestionnaireResponseItem[] = [];
-            flattenItems(questionnaireResponse.item, flatQuestionnaireResponseItems);
-
-            const item: RestQuestionnaireResponseItem[] = flatQuestionnaireResponseItems.map(
-                questionnaireResponseItem => {
-                    /*
-                    flattens the item answer to just contain only the specific answer value:
-                    ### Before:
-                     "answer": [
-                                {
-                                    "valueCoding": {
-                                        "system": "http://uk-erlangen.de/freeda/valueCoding/NasopharyngealBlood_de",
-                                        "version": "1.0",
-                                        "code": "1"
-                                    }
-                                }
-                            ]
-                     ### After:
-                      "answer": "1"
-                     */
-                    const {linkId, answer} = questionnaireResponseItem;
-                    const restQuestionnaireResponseItem: RestQuestionnaireResponseItem = {
-                        answer: '',
-                        linkId
-                    };
-
-                    const flatAnswers = answer.map(elem => {
-                        // elem has only one element which is either
-                        // valueCoding or one of several others for which the action is the same
-                        if (elem.valueCoding) {
-                            return elem.valueCoding.code;
-                        } else {
-                            // @ts-ignore todo fix at some point
-                            return elem[Object.keys(elem)[0]].toString();
-                        }
-                    });
-
-                    // for the Freeda project we only have one answer
-                    restQuestionnaireResponseItem.answer = flatAnswers[0];
-
-                    return restQuestionnaireResponseItem;
-                }
-            );
-            return {
-                resourceType: 'RestQuestionnaireResponse',
-                questionnaire: questionnaireResponse.questionnaire,
-                status: questionnaireResponse.status,
-                item
-            };
-        }
-    );
-    return {
-        $type$: 'RestQuestionnaireResponses',
-        name: questionnaireResponses.name,
-        response,
-        type: questionnaireResponses.type
-    };
-}
-
-/**
  *
  * @param channelEntryHash
  * @param syncTime
@@ -344,10 +228,6 @@ async function loadChannelEntryAndConvertToChannelEntryRestResponse(
         data,
         dataHash: channelEntryHash
     };
-
-    if (data.$type$ === 'QuestionnaireResponses') {
-        result.data = transformToRestQuestionnaireResponse(data);
-    }
 
     if (data.$type$ === 'DocumentInfo_1_1_0' || data.$type$ === 'DocumentInfo') {
         result.data = documentController.transformToRestDocumentInfoResponse(data);

@@ -45,14 +45,7 @@ import {sign} from 'one.models/lib/misc/Signature';
 
 // local
 import {startRestService, stopRestService} from '../lib/rest/server';
-import type {
-    RestQuestionnaireResponse,
-    RestQuestionnaireResponseItem
-} from '../lib/rest/utils/channelUtils';
-import type {
-    ChannelEntryRestResponse,
-    RestQuestionnaireResponses
-} from '../src/rest/utils/channelUtils';
+import type {ChannelEntryRestResponse} from '../lib/rest/utils/channelUtils';
 
 // REST Server
 const PORT = 9004;
@@ -77,7 +70,7 @@ const agent = chai.use(chaiHttp).request(BASE_URL);
 
 // TEST Data
 const channelIds = ['questionnaireResponse', 'consent', 'bodyTemperature', 'diary'];
-const howMany = 3;
+const howMany = 1;
 
 const commServerUrl = 'wss://comm.dev.refinio.one';
 let instances: InstancesModel;
@@ -211,31 +204,6 @@ describe('Rest test', () => {
         expect(response.body.length).to.be.equal(howMany);
         for (const responseItem of response.body) {
             expect(responseItem.fromChannel).to.be.equal('questionnaireResponse');
-        }
-    });
-
-    it.only('it should flatten the questionnaireResponse properly', async () => {
-        const authResponse = await agent.post(AUTH_URL).send({password: REST_PASSWORD});
-
-        // http://localhost:9001/api/v1/channels/export?channelId=questionnaireResponse
-        const response = await agent
-            .get(CHANNELS_EXPORT_URL)
-            .set('Authorization', authResponse.body.accessToken)
-            .query({channelId: 'questionnaireResponse'});
-        const channelEntryRestResponse: ChannelEntryRestResponse = response.body[0];
-        const restQuestionnaireResponses: RestQuestionnaireResponses =
-            channelEntryRestResponse.data as RestQuestionnaireResponses;
-
-        for (const restQuestionnaireResponse of restQuestionnaireResponses.response) {
-            for (const item of restQuestionnaireResponse.item) {
-                // the following checks depend on the Questionnaire used in this test. If it is edited they would change.
-                if (item.linkId == 'topicsInt') {
-                    console.log(item);
-                }
-                if (item.linkId == 'petsChoice') {
-                    console.log(item);
-                }
-            }
         }
     });
 
