@@ -69,7 +69,7 @@ const agent = chai.use(chaiHttp).request(BASE_URL);
 
 // TEST Data
 const channelIds = ['questionnaireResponse', 'consent', 'bodyTemperature', 'diary'];
-const howMany = 1;
+const howMany = 10;
 
 const commServerUrl = 'wss://comm.dev.refinio.one';
 let instances: InstancesModel;
