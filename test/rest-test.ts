@@ -108,7 +108,7 @@ describe('Rest test', () => {
                 ...RecipesExperimental,
                 ...CertificateRecipes,
                 ...SignatureRecipes,
-                ...MetaObjectMapRecipes,
+                ...MetaObjectMapRecipes
             ],
             initiallyEnabledReverseMapTypes: new Map([...SignatureReverseMaps])
         });
@@ -381,31 +381,242 @@ async function generateData() {
                 response: [
                     {
                         resourceType: 'QuestionnaireResponse',
-                        questionnaire: 'http://uk-erlangen.de/freeda/questionnaire/I_de',
+                        questionnaire: 'http://refinio.one/questionaire/exampleQuestionnaire',
                         status: 'completed',
                         item: [
-                            {linkId: 'dateTestOfInf', answer: [{valueDate: '2020-15-07T00:10'}]},
                             {
-                                linkId: 'howTestOfInf',
+                                linkId: 'sectionFirst',
+                                answer: []
+                            },
+                            {
+                                linkId: 'topicsInt',
                                 answer: [
                                     {
                                         valueCoding: {
-                                            system: 'http://uk-erlangen.de/freeda/valueCoding/NasopharyngealBlood_de',
-                                            version: '1.0',
-                                            code: '1'
+                                            code: '1',
+                                            display: 'Politics'
+                                        }
+                                    },
+                                    {
+                                        valueCoding: {
+                                            code: '2',
+                                            display: 'Engineering'
+                                        }
+                                    },
+                                    {
+                                        valueCoding: {
+                                            code: '3',
+                                            display: 'Social studies'
+                                        }
+                                    },
+                                    {
+                                        valueCoding: {
+                                            code: '4',
+                                            display: 'Arts'
                                         }
                                     }
                                 ]
                             },
                             {
-                                linkId: 'cuInfYNU',
+                                linkId: 'birthdate',
+                                answer: [
+                                    {
+                                        valueDate: '2022-07-14'
+                                    }
+                                ]
+                            },
+                            {
+                                linkId: 'langNumb',
+                                answer: [
+                                    {
+                                        valueInteger: '1'
+                                    }
+                                ]
+                            },
+                            {
+                                linkId: 'eyecolor',
                                 answer: [
                                     {
                                         valueCoding: {
-                                            system: 'http://uk-erlangen.de/freeda/valueCoding/NasopharyngealBlood_de',
+                                            system: 'http://refinio.one/questionaire/exampleQuestionnaire/valueCoding/Blue_en',
                                             version: '1.0',
-                                            code: '1'
+                                            code: '1',
+                                            display: 'Blue'
                                         }
+                                    }
+                                ]
+                            },
+                            {
+                                linkId: 'name',
+                                answer: [
+                                    {
+                                        valueString: 'max'
+                                    }
+                                ]
+                            },
+                            {
+                                linkId: 'likeStrawberries',
+                                answer: [
+                                    {
+                                        valueCoding: {
+                                            code: '1',
+                                            display: ''
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                linkId: 'sectionSecond',
+                                answer: []
+                            },
+                            {
+                                linkId: 'catLegs',
+                                answer: [],
+                                item: [
+                                    {
+                                        linkId: 'catLegs_int',
+                                        answer: [
+                                            {
+                                                valueInteger: '4'
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        linkId: 'catLegs_UK',
+                                        answer: []
+                                    }
+                                ]
+                            },
+                            {
+                                linkId: 'pets',
+                                answer: [],
+                                item: [
+                                    {
+                                        linkId: 'petsChoice',
+                                        answer: [
+                                            {
+                                                valueCoding: {
+                                                    code: '1',
+                                                    display: 'Cat'
+                                                }
+                                            },
+                                            {
+                                                valueCoding: {
+                                                    code: '1',
+                                                    display: 'Dog'
+                                                }
+                                            },
+                                            {
+                                                valueCoding: {
+                                                    code: '1',
+                                                    display: 'Mouse'
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        linkId: 'pets_txt',
+                                        answer: [
+                                            {
+                                                valueString: 'yes'
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                linkId: 'sectionThird',
+                                answer: []
+                            },
+                            {
+                                linkId: 'hunger',
+                                answer: [],
+                                item: [
+                                    {
+                                        linkId: 'hungerScale',
+                                        answer: [
+                                            {
+                                                valueCoding: {
+                                                    code: '2',
+                                                    display: ''
+                                                }
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                linkId: 'fruitsLike',
+                                answer: [],
+                                item: [
+                                    {
+                                        linkId: 'fruitsLike_ban',
+                                        answer: [
+                                            {
+                                                valueInteger: '1'
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        linkId: 'fruitsLike_straw',
+                                        answer: [
+                                            {
+                                                valueInteger: '2'
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        linkId: 'fruitsLike_pine',
+                                        answer: [
+                                            {
+                                                valueInteger: '3'
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                linkId: 'activities',
+                                answer: [],
+                                item: [
+                                    {
+                                        linkId: 'activities_skate',
+                                        answer: [
+                                            {
+                                                valueCoding: {
+                                                    system: 'http://refinio.one/questionaire/exampleQuestionnaire/valueCoding/YesNo_en',
+                                                    version: '1.0',
+                                                    code: '1',
+                                                    display: 'Yes'
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        linkId: 'activities_read',
+                                        answer: [
+                                            {
+                                                valueCoding: {
+                                                    system: 'http://refinio.one/questionaire/exampleQuestionnaire/valueCoding/YesNo_en',
+                                                    version: '1.0',
+                                                    code: '1',
+                                                    display: 'Yes'
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        linkId: 'activities_knit',
+                                        answer: [
+                                            {
+                                                valueCoding: {
+                                                    system: 'http://refinio.one/questionaire/exampleQuestionnaire/valueCoding/YesNo_en',
+                                                    version: '1.0',
+                                                    code: '2',
+                                                    display: 'No'
+                                                }
+                                            }
+                                        ]
                                     }
                                 ]
                             }
