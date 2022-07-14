@@ -45,7 +45,6 @@ import {sign} from 'one.models/lib/misc/Signature';
 
 // local
 import {startRestService, stopRestService} from '../lib/rest/server';
-import type {ChannelEntryRestResponse} from '../lib/rest/utils/channelUtils';
 
 // REST Server
 const PORT = 9004;
@@ -115,7 +114,7 @@ describe('Rest test', () => {
                 ...RecipesExperimental,
                 ...CertificateRecipes,
                 ...SignatureRecipes,
-                ...MetaObjectMapRecipes,
+                ...MetaObjectMapRecipes
             ],
             initiallyEnabledReverseMapTypes: new Map([...SignatureReverseMaps])
         });

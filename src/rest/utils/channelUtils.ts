@@ -40,7 +40,7 @@ async function consumeChannelChain(
     return objects;
 }
 
-export type ChannelEntryRestResponse = {
+type ChannelEntryRestResponse = {
     syncTime: string;
     creationTime: string;
     fromChannel: string;
