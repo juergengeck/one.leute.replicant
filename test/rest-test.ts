@@ -1,13 +1,23 @@
-import {startRestService} from '../lib/rest/server';
-import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers';
+// third party deps
 import chai, {expect} from 'chai';
 import chaiHttp from 'chai-http';
-import {stopRestService} from '../lib/rest/server';
+
+// core
+import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers';
 import {
     closeAndDeleteCurrentInstance,
     getInstanceOwnerIdHash,
     initInstance
 } from '@refinio/one.core/lib/instance';
+import {
+    createSingleObjectThroughPurePlan,
+    readBlobAsArrayBuffer,
+    VERSION_UPDATES,
+    VersionedObjectResult
+} from '@refinio/one.core/lib/storage';
+import type {Module} from '@refinio/one.core/lib/recipes';
+
+// models
 import RecipesStable from 'one.models/lib/recipes/recipes-stable';
 import RecipesExperimental from 'one.models/lib/recipes/recipes-experimental';
 import CertificateRecipes from 'one.models/lib/recipes/CertificateRecipes';
@@ -22,46 +32,7 @@ import {
     LeuteModel
 } from 'one.models/lib/models';
 import {buildTestFile} from 'one.models/test/_helpers';
-const mainUrl = '/api/v1';
-const authMainUrl = '/auth';
-const authLoginUrl = '/login';
-const channelsMainUrl = '/channels';
-const channelsExportUrl = '/export';
-const documentUrl = '/document';
-const healthUrl = '/health';
-// REST Server
-const PORT = 9004;
-const HOST_NAME = 'replicant.smiler.dev.refinio.one';
-const REST_PASSWORD = 'ForTestPurposesOnly;)';
-let signedAccessToken = '';
-
-// URLS
-const BASE_URL = 'localhost:' + PORT;
-const AUTH_URL = mainUrl + authMainUrl + authLoginUrl;
-const CHANNELS_EXPORT_URL = mainUrl + channelsMainUrl + channelsExportUrl;
-const DOCUMENT_URL = mainUrl + documentUrl;
-const HEALTH_URL = mainUrl + healthUrl;
-const agent = chai.use(chaiHttp).request(BASE_URL);
-
-// TEST Data
-const channelIds = ['questionnaireResponse', 'consent', 'bodyTemperature', 'diary'];
-const howMany = 10;
-
-const commServerUrl = 'wss://comm.dev.refinio.one';
-let instances: InstancesModel;
-let leute: LeuteModel;
-let connections: ConnectionsModel;
-let channelManager: ChannelManager;
-let documentModel: DocumentModel;
-
 import oneModules from 'one.models/lib/generated/oneModules';
-import {
-    createSingleObjectThroughPurePlan,
-    VERSION_UPDATES,
-    VersionedObjectResult,
-    readBlobAsArrayBuffer
-} from '@refinio/one.core/lib/storage';
-import type {Module} from '@refinio/one.core/lib/recipes';
 import {
     AcceptedMimeType,
     DocumentInfo_1_1_0
@@ -71,6 +42,45 @@ import {storeFileWithBlobDescriptor} from 'one.models/lib/misc/storeFileWithBlob
 import type {Consent} from 'one.models/lib/recipes/ConsentRecipes';
 import {storeUnversionedObject} from '@refinio/one.core/lib/storage-unversioned-objects';
 import {sign} from 'one.models/lib/misc/Signature';
+
+// local
+import {startRestService, stopRestService} from '../lib/rest/server';
+import type {
+    RestQuestionnaireResponse,
+    RestQuestionnaireResponseItem
+} from '../lib/rest/utils/channelUtils';
+
+// REST Server
+const PORT = 9004;
+const HOST_NAME = 'replicant.smiler.dev.refinio.one';
+const REST_PASSWORD = 'ForTestPurposesOnly;)';
+let signedAccessToken = '';
+
+// URLS
+const mainUrl = '/api/v1';
+const authMainUrl = '/auth';
+const authLoginUrl = '/login';
+const channelsMainUrl = '/channels';
+const channelsExportUrl = '/export';
+const documentUrl = '/document';
+const healthUrl = '/health';
+const BASE_URL = 'localhost:' + PORT;
+const AUTH_URL = mainUrl + authMainUrl + authLoginUrl;
+const CHANNELS_EXPORT_URL = mainUrl + channelsMainUrl + channelsExportUrl;
+const DOCUMENT_URL = mainUrl + documentUrl;
+const HEALTH_URL = mainUrl + healthUrl;
+const agent = chai.use(chaiHttp).request(BASE_URL);
+
+// TEST Data
+const channelIds = ['questionnaireResponse', 'consent', 'bodyTemperature', 'diary'];
+const howMany = 3;
+
+const commServerUrl = 'wss://comm.dev.refinio.one';
+let instances: InstancesModel;
+let leute: LeuteModel;
+let connections: ConnectionsModel;
+let channelManager: ChannelManager;
+let documentModel: DocumentModel;
 
 async function importModules(): Promise<VersionedObjectResult<Module>[]> {
     const modules = Object.keys(oneModules).map(key => ({
@@ -198,6 +208,19 @@ describe('Rest test', () => {
         for (const responseItem of response.body) {
             expect(responseItem.fromChannel).to.be.equal('questionnaireResponse');
         }
+    });
+
+    it.only('it should flatten the questionnaireResponse properly', async () => {
+        const authResponse = await agent.post(AUTH_URL).send({password: REST_PASSWORD});
+
+        // http://localhost:9001/api/v1/channels/export?channelId=questionnaireResponse
+        const response = await agent
+            .get(CHANNELS_EXPORT_URL)
+            .set('Authorization', authResponse.body.accessToken)
+            .query({channelId: 'questionnaireResponse'});
+        console.log(response.body);
+        const restQuestionnaireResponse: RestQuestionnaireResponse = response.body[0];
+        console.log(restQuestionnaireResponse);
     });
 
     it('it should return all consents', async () => {
