@@ -29,6 +29,8 @@ e.g. ``cp leute.id.json ../one.leute/public``.
 Shell script for loading all channels if you didn't 
 change the password or port.
 
+**requirement**: brew install jq
+
 ```shell
 echo ----------------
 echo -  Get token   -
