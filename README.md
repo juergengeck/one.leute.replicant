@@ -25,3 +25,29 @@ Next start the application with ``npm run start``
 Then you need to copy the generated ``leute.id.json`` 
 into the public folder of your `one.leute repo you want to test with.`
 e.g. ``cp leute.id.json ../one.leute/public``.
+
+Shell script for loading all channels if you didn't 
+change the password or port.
+
+```shell
+echo ----------------
+echo -  Get token   -
+echo ----------------
+accessToken=$(curl --location --request POST 'http://localhost:9008/api/v1/auth/login' \
+--header "Connection: close" \
+--header 'Content-Type: application/json' \
+--header 'Authorization: {{accessToken}}' \
+--data-raw '{
+    "password": "oVPQec7znvr5kAEJU9xWQX"
+}' \
+| jq -r '.accessToken')
+ 
+echo ----------------
+echo - Get all channel data -
+echo ----------------
+curl --location --request GET 'http://localhost:9008/api/v1/channels/export' \
+--header "Connection: close" \
+--header "Authorization: $accessToken" \
+> "./$(date +%Y-%m-%d_%H-%M)-all_channels.json"
+
+```
