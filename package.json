@@ -1,6 +1,6 @@
 {
     "name": "one.leute.replicant",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "The replicant for one.leute",
     "main": "index.ts",
     "private": true,
