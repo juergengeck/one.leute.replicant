@@ -2,7 +2,7 @@ name: Audit
 
 on:
     schedule:
-        - cron: '10 4 * * 3'
+        - cron: '20 4 * * 3'
     push:
         branches: [do-audit]
 
