@@ -1,5 +1,5 @@
 import type {Express, Request, Response} from 'express';
-import {OEvent} from 'one.models/lib/misc/OEvent';
+import {OEvent} from '@refinio/one.models/lib/misc/OEvent';
 import {createError} from '../errors';
 import {initChannelUtils, retrieveObjectsFromChannelRegistry} from '../utils/channelUtils';
 import type {DocumentController} from './documentController';

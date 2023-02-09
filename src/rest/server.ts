@@ -5,7 +5,7 @@ import {ChannelController} from './controllers/channelController';
 import {HealthController} from './controllers/healthController';
 import type * as http from 'http';
 import {createError} from './errors';
-import type {ConnectionsModel} from 'one.models/lib/models';
+import type {ConnectionsModel} from '@refinio/one.models/lib/models';
 import {createMessageBus} from '@refinio/one.core/lib/message-bus';
 import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers';
 

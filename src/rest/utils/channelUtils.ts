@@ -1,16 +1,16 @@
-import type {VersionMapEntry} from '@refinio/one.core/lib/storage';
-import {getAllVersionMapEntries, getObject} from '@refinio/one.core/lib/storage';
+import {getObject} from '@refinio/one.core/lib/storage-unversioned-objects';
+import {getAllVersionMapEntries} from '@refinio/one.core/lib/version-map-query';
 import type {
     ChannelEntry,
     ChannelInfo,
     ChannelRegistryEntry
-} from 'one.models/lib/recipes/ChannelRecipes';
+} from '@refinio/one.models/lib/recipes/ChannelRecipes';
 import type {OneObjectTypes, Person} from '@refinio/one.core/lib/recipes';
 import type {SHA256Hash, SHA256IdHash} from '@refinio/one.core/lib/util/type-checks';
 import {calculateIdHashOfObj} from '@refinio/one.core/lib/util/object';
 import {getNthVersionMapHash} from '@refinio/one.core/lib/version-map-query';
-import {ChannelManager} from 'one.models/lib/models';
-import type {OEvent} from 'one.models/lib/misc/OEvent';
+import {ChannelManager} from '@refinio/one.models/lib/models';
+import type {OEvent} from '@refinio/one.models/lib/misc/OEvent';
 import {createError} from '../errors';
 import type {DocumentController, RestDocumentInfoResponse} from '../controllers/documentController';
 import {createMessageBus} from '@refinio/one.core/lib/message-bus';
@@ -97,7 +97,7 @@ export async function* retrieveObjectsFromChannelRegistry(
 
     // find the version of the channel registry that has the timestamp >= date
     const channelRegistryUnExportedIndex = channelRegistryVersions.findIndex(
-        (versionMapEntry: VersionMapEntry) => versionMapEntry.timestamp >= date
+        versionMapEntry => versionMapEntry.timestamp >= date
     );
     if (channelRegistryUnExportedIndex === -1) {
         throw createError('CU-R2', {channelId, since: new Date(date)});

@@ -1,5 +1,6 @@
-import type {ConnectionInfo} from 'one.models/lib/misc/CommunicationModule';
-import {getAllVersionMapEntries, getObject} from '@refinio/one.core/lib/storage';
+import type {ConnectionInfo} from '@refinio/one.models/lib/misc/CommunicationModule';
+import {getObject} from '@refinio/one.core/lib/storage-unversioned-objects';
+import {getAllVersionMapEntries} from '@refinio/one.core/lib/version-map-query';
 import {calculateIdHashOfObj} from '@refinio/one.core/lib/util/object';
 import type {Chum, Instance, Person, WebsocketStatistics} from '@refinio/one.core/lib/recipes';
 import type {SHA256Hash, SHA256IdHash} from '@refinio/one.core/lib/util/type-checks';
