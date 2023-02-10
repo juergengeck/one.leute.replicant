@@ -117,7 +117,6 @@ describe('Rest test', () => {
             await channelManager.createChannel(channelId);
         }
         await generateData();
-        console.error('HHHHHHHHHH');
     });
 
     after(async () => {
