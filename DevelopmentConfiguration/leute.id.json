@@ -1,9 +1,10 @@
 {
     "type": "public",
-    "personEmail": "PwV15irB8Yq-Mlm8Y6Ru1kq0uIaji2VHDtIgZoMJETFursl4bLGCwY_G3XkAYAa7",
-    "instanceName": "TF_SoFcZjiu3a2GD2fYbn7T-ngBMOrKFmgAUafFbV84eTLbjFGeGGoTjd-adGFOx",
-    "personKeyPublic": "6a6b5b9d60cc6b743ccbf5063f46bf57bf460d6c7d5b60e05a452b8db5c71c74",
-    "personSignKeyPublic": "e73fd96b903b35f9cf954750103e98a07f485cb20c0c982b07065bf6bc9824ae",
-    "instanceKeyPublic": "38447fea4a948e836ce443e1b2a17486ee3c91f72710efeaa55971a0a1a3b050",
+    "personEmail": "3_tKJgdjnSis1DAk_DRQaFkING9L6hv8pCWxZQKk_gNxZObDO0GvDzyE9PeCn3Zt",
+    "instanceName": "cxAjMqpB-5w-AeeJXbmMVQCledLm4D_YzzngOHribbOnQqu6ZqXd0wfQspmfc7iZ",
+    "personKeyPublic": "196783f96c9ab6e5514dc53538f4a298d8a7044b455645f2e17a18c92ca7350a",
+    "personSignKeyPublic": "a00b362cb59d1a5ff87bf297d50b77b99e0385848ad380797a7e837042e86c34",
+    "instanceKeyPublic": "d5fa8fcb554c57145104405d8d8631d5ce04cbe3d6fb393542140c994e70cb29",
+    "instanceSignKeyPublic": "776bd21b76b541ac91bcd972f692dd05b4a49969c2c7dddbb00da732d08c667e",
     "commServerUrl": "wss://comm10.dev.refinio.one"
 }
