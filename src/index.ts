@@ -4,21 +4,18 @@ import {
     ChannelManager,
     ConnectionsModel,
     DocumentModel,
-    InstancesModel,
     LeuteModel,
     QuestionnaireModel
-} from 'one.models/lib/models';
-import {closeInstance, getInstanceOwnerIdHash, initInstance} from '@refinio/one.core/lib/instance';
-import RecipesStable from 'one.models/lib/recipes/recipes-stable';
-import RecipesExperimental from 'one.models/lib/recipes/recipes-experimental';
-import {importModules} from 'one.models/lib/tools/cliHelpers';
+} from '@refinio/one.models/lib/models';
+import {closeInstance, initInstance} from '@refinio/one.core/lib/instance';
+import RecipesStable from '@refinio/one.models/lib/recipes/recipes-stable';
+import RecipesExperimental from '@refinio/one.models/lib/recipes/recipes-experimental';
 import {loadOrCreateDefaultConfig} from './config';
 import {
     readIdentityWithSecretsFile,
     readOrCreateIdentityWithSecretsFile
-} from 'one.models/lib/misc/IdentityExchange-fs';
-import {convertIdentityToInstanceOptions} from 'one.models/lib/misc/IdentityExchange';
-import oneModules from 'one.models/lib/generated/oneModules';
+} from '@refinio/one.models/lib/misc/IdentityExchange-fs';
+import {convertIdentityToInstanceOptions} from '@refinio/one.models/lib/misc/IdentityExchange';
 import {startRestService, stopRestService} from './rest/server';
 
 const MessageBus = createMessageBus('index.ts');
@@ -66,13 +63,11 @@ function enableLogger(
         directory: config.oneDir,
         initialRecipes: [...RecipesStable, ...RecipesExperimental]
     });
-    await importModules(oneModules);
 
     // Construct models
     MessageBus.send('log', 'Construct models');
-    const instances = new InstancesModel();
-    const leute = new LeuteModel(instances, config.commServerUrl, false);
-    const connections = new ConnectionsModel(leute, instances, {
+    const leute = new LeuteModel(config.commServerUrl, false);
+    const connections = new ConnectionsModel(leute, {
         commServerUrl: config.commServerUrl,
         acceptIncomingConnections: true,
         acceptUnknownInstances: true,
@@ -84,18 +79,17 @@ function enableLogger(
     });
 
     // Construct models for the REST interface
-    const channelManager = new ChannelManager();
+    const channelManager = new ChannelManager(leute);
     const questionnaires = new QuestionnaireModel(channelManager);
     const documentModel = new DocumentModel(channelManager);
 
     // Initialize models
     MessageBus.send('log', 'Initialize models');
-    await instances.init('secret');
     await leute.init();
     await connections.init();
 
     // Initialize models needed for the REST interface
-    await channelManager.init(getInstanceOwnerIdHash());
+    await channelManager.init();
     await questionnaires.init();
     await documentModel.init();
 
@@ -111,7 +105,6 @@ function enableLogger(
     // Configure shutdown of models
     const shutdown = async () => {
         MessageBus.send('log', 'Shutdown models');
-        await instances.shutdown().catch(console.error);
         await leute.shutdown().catch(console.error);
         await connections.shutdown().catch(console.error);
 

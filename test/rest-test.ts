@@ -4,44 +4,33 @@ import chaiHttp from 'chai-http';
 
 // core
 import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers';
-import {
-    closeAndDeleteCurrentInstance,
-    getInstanceOwnerIdHash,
-    initInstance
-} from '@refinio/one.core/lib/instance';
-import {
-    createSingleObjectThroughPurePlan,
-    readBlobAsArrayBuffer,
-    VERSION_UPDATES,
-    VersionedObjectResult
-} from '@refinio/one.core/lib/storage';
-import type {Module} from '@refinio/one.core/lib/recipes';
+import {closeAndDeleteCurrentInstance, initInstance} from '@refinio/one.core/lib/instance';
+import {readBlobAsArrayBuffer} from '@refinio/one.core/lib/storage-blob';
 
 // models
-import RecipesStable from 'one.models/lib/recipes/recipes-stable';
-import RecipesExperimental from 'one.models/lib/recipes/recipes-experimental';
-import CertificateRecipes from 'one.models/lib/recipes/CertificateRecipes';
-import SignatureRecipes, {SignatureReverseMaps} from 'one.models/lib/recipes/SignatureRecipes';
-import MetaObjectMapRecipes from 'one.models/lib/recipes/MetaObjectMapRecipes';
+import RecipesStable from '@refinio/one.models/lib/recipes/recipes-stable';
+import RecipesExperimental from '@refinio/one.models/lib/recipes/recipes-experimental';
+import CertificateRecipes from '@refinio/one.models/lib/recipes/CertificateRecipes';
+import SignatureRecipes, {
+    SignatureReverseMaps
+} from '@refinio/one.models/lib/recipes/SignatureRecipes';
 import {
     ChannelManager,
     ConnectionsModel,
     ConsentModel,
     DocumentModel,
-    InstancesModel,
     LeuteModel
-} from 'one.models/lib/models';
-import {buildTestFile} from 'one.models/test/_helpers';
-import oneModules from 'one.models/lib/generated/oneModules';
+} from '@refinio/one.models/lib/models';
+import {buildTestFile} from '@refinio/one.models/test/_helpers';
 import {
     AcceptedMimeType,
     DocumentInfo_1_1_0
-} from 'one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0';
-import type {DocumentInfo} from 'one.models/lib/models/DocumentModel';
-import {storeFileWithBlobDescriptor} from 'one.models/lib/misc/storeFileWithBlobDescriptor';
-import type {Consent} from 'one.models/lib/recipes/ConsentRecipes';
+} from '@refinio/one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0';
+import type {DocumentInfo} from '@refinio/one.models/lib/models/DocumentModel';
+import {storeFileWithBlobDescriptor} from '@refinio/one.models/lib/misc/storeFileWithBlobDescriptor';
+import type {Consent} from '@refinio/one.models/lib/recipes/ConsentRecipes';
 import {storeUnversionedObject} from '@refinio/one.core/lib/storage-unversioned-objects';
-import {sign} from 'one.models/lib/misc/Signature';
+import {sign} from '@refinio/one.models/lib/misc/Signature';
 
 // local
 import {startRestService, stopRestService} from '../lib/rest/server';
@@ -72,32 +61,10 @@ const channelIds = ['questionnaireResponse', 'consent', 'bodyTemperature', 'diar
 const howMany = 10;
 
 const commServerUrl = 'wss://comm.dev.refinio.one';
-let instances: InstancesModel;
 let leute: LeuteModel;
 let connections: ConnectionsModel;
 let channelManager: ChannelManager;
 let documentModel: DocumentModel;
-
-async function importModules(): Promise<VersionedObjectResult<Module>[]> {
-    const modules = Object.keys(oneModules).map(key => ({
-        moduleName: key,
-        code: oneModules[key as keyof typeof oneModules]
-    }));
-    return Promise.all(
-        modules.map(module =>
-            createSingleObjectThroughPurePlan(
-                {
-                    module: '@one/module-importer',
-                    versionMapPolicy: {
-                        '*': VERSION_UPDATES.NONE_IF_LATEST
-                    }
-                },
-                module
-            )
-        )
-    );
-}
-
 let expectedDocument: DocumentInfo_1_1_0 | undefined;
 
 describe('Rest test', () => {
@@ -113,18 +80,15 @@ describe('Rest test', () => {
                 ...RecipesStable,
                 ...RecipesExperimental,
                 ...CertificateRecipes,
-                ...SignatureRecipes,
-                ...MetaObjectMapRecipes
+                ...SignatureRecipes
             ],
             initiallyEnabledReverseMapTypes: new Map([...SignatureReverseMaps])
         });
-        await importModules();
 
-        channelManager = new ChannelManager();
+        leute = new LeuteModel(commServerUrl, false);
+        channelManager = new ChannelManager(leute);
         documentModel = new DocumentModel(channelManager);
-        instances = new InstancesModel();
-        leute = new LeuteModel(instances, commServerUrl, false);
-        connections = new ConnectionsModel(leute, instances, {
+        connections = new ConnectionsModel(leute, {
             commServerUrl,
             acceptIncomingConnections: true,
             acceptUnknownInstances: true,
@@ -136,10 +100,9 @@ describe('Rest test', () => {
         });
 
         // Initialize models
-        await instances.init('secret');
         await leute.init();
         await connections.init();
-        await channelManager.init(getInstanceOwnerIdHash());
+        await channelManager.init();
         await documentModel.init();
         await startRestService(connections, PORT, HOST_NAME, REST_PASSWORD, 'test/testDb');
 
@@ -158,9 +121,9 @@ describe('Rest test', () => {
 
     after(async () => {
         await stopRestService();
-        await instances.shutdown().catch(console.error);
         await channelManager.shutdown().catch(console.error);
         await leute.shutdown().catch(console.error);
+        await documentModel.shutdown().catch(console.error);
         await connections.shutdown().catch(console.error);
 
         await closeAndDeleteCurrentInstance();

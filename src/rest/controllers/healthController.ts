@@ -5,7 +5,7 @@ import {
     retrieveConnectionsNumber
 } from '../utils/healthUtils';
 import {createError} from '../errors';
-import type {ConnectionsModel} from 'one.models/lib/models';
+import type {ConnectionsModel} from '@refinio/one.models/lib/models';
 import {createMessageBus} from '@refinio/one.core/lib/message-bus';
 import {mainUrl} from '../server';
 import {intervalToDuration} from 'date-fns';
