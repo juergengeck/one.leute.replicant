@@ -1,4 +1,4 @@
-import type {ConnectionInfo} from '@refinio/one.models/lib/misc/CommunicationModule';
+import type {ConnectionInfo} from "@refinio/one.models/lib/misc/ConnectionEstablishment/LeuteConnectionsModule";
 import {getObject} from '@refinio/one.core/lib/storage-unversioned-objects';
 import {getAllVersionMapEntries} from '@refinio/one.core/lib/version-map-query';
 import {calculateIdHashOfObj} from '@refinio/one.core/lib/util/object';
@@ -43,7 +43,7 @@ export async function retrieveChumInformation(
                 $type$: 'Chum',
                 name: 'ConnectionsChum',
                 instance: ['local', 'remote'],
-                person: [conn.targetPersonId, conn.sourcePersonId]
+                person: [conn.remotePersonId, conn.localPersonId]
             });
 
             const promisedChumInformation: Promise<ExtractedChumInformation> = new Promise(
@@ -205,10 +205,10 @@ function createChumInformationContainer(
 ): ExtractedChumInformation {
     return {
         firstTimeRunning: firstTimeRunning,
-        remotePersonId: conn.targetPersonId,
-        remoteInstanceId: conn.targetInstanceId,
-        localPersonId: conn.sourcePersonId,
-        localInstanceId: conn.sourceInstanceId,
+        remotePersonId: conn.remotePersonId,
+        remoteInstanceId: conn.remoteInstanceId,
+        localPersonId: conn.localPersonId,
+        localInstanceId: conn.localInstanceId,
         objectStatistics: objectsStatistics,
         chumStatistics: chumStatistics,
         chumErrors: reducedChumErrors

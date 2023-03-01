@@ -72,9 +72,8 @@ function enableLogger(
         acceptIncomingConnections: true,
         acceptUnknownInstances: true,
         acceptUnknownPersons: true,
-        allowOneTimeAuth: true,
-        authTokenExpirationDuration: 15000,
-        allowSetAuthGroup: true,
+        allowPairing: true,
+        pairingTokenExpirationDuration: 15000,
         establishOutgoingConnections: true
     });
 
