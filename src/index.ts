@@ -1,125 +1,45 @@
-import {createMessageBus} from '@refinio/one.core/lib/message-bus';
-import {start} from '@refinio/one.core/lib/logger';
-import {
-    ChannelManager,
-    ConnectionsModel,
-    DocumentModel,
-    LeuteModel,
-    QuestionnaireModel
-} from '@refinio/one.models/lib/models';
-import {closeInstance, initInstance} from '@refinio/one.core/lib/instance';
-import RecipesStable from '@refinio/one.models/lib/recipes/recipes-stable';
-import RecipesExperimental from '@refinio/one.models/lib/recipes/recipes-experimental';
-import {loadOrCreateDefaultConfig} from './config';
-import {
-    readIdentityWithSecretsFile,
-    readOrCreateIdentityWithSecretsFile
-} from '@refinio/one.models/lib/misc/IdentityExchange-fs';
-import {convertIdentityToInstanceOptions} from '@refinio/one.models/lib/misc/IdentityExchange';
-import {startRestService, stopRestService} from './rest/server';
-
-const MessageBus = createMessageBus('index.ts');
-
 /**
- * Enable the logger with the specified types.
- *
- * @param logTypes
+ * @author
+ * @copyright REFINIO GmbH
+ * @license SEE LICENSE IN LICENSE.md
  */
-function enableLogger(
-    logTypes: ('error' | 'alert' | 'log' | 'debug')[] = ['error', 'alert', 'log']
-): void {
-    // Start the logger
-    start({
-        includeInstanceName: false,
-        includeTimestamp: true,
-        types: logTypes
+import {program} from '@commander-js/extra-typings';
+import {configureCommand} from './commands/configure';
+import {deleteCommand} from './commands/delete';
+import {initCommand} from './commands/init';
+import {startCommand} from './commands/start';
+import {writeDefaultConfigCommand} from './commands/write-default-config';
+
+async function main(): Promise<void> {
+    process.on('uncaughtException', (err, origin) => {
+        console.log(`Uncaught ${err.name}, Origin: ${origin}`);
+        console.error(err.message);
+        console.error(err.stack);
     });
-    process.on('unhandledRejection', (err: Error) => {
-        MessageBus.send('error', err);
-    });
+
+    await program
+        // .configureOutput({
+        //     writeOut: str => console.log(`${str}`),
+        //     writeErr: () => {
+        //         // ...
+        //     },
+        //     outputError: () => {
+        //         // ...
+        //     }
+        // })
+        .name('one.replicant')
+        .version('0.0.0', '-v, --version', 'Display the version')
+        .description('Command Line Interface for ONE based applications')
+        .addCommand(configureCommand)
+        .addCommand(deleteCommand)
+        .addCommand(initCommand)
+        .addCommand(startCommand, {isDefault: true})
+        .addCommand(writeDefaultConfigCommand)
+        .parseAsync();
 }
 
-// #### Main Program ####
-
-(async () => {
-    // Load the configuration
-    const config = await loadOrCreateDefaultConfig('config.json');
-
-    // Configure logging
-    if (config.enableLogging) {
-        enableLogger(config.logTypes);
-    }
-
-    // Load the users identity
-    const clinicId = config.generateIdentityIfNotExist
-        ? await readOrCreateIdentityWithSecretsFile(config.secretIdentityFile, config.commServerUrl)
-        : await readIdentityWithSecretsFile(config.secretIdentityFile);
-
-    // Login user
-    MessageBus.send('log', 'Create instance');
-    await initInstance({
-        ...convertIdentityToInstanceOptions(clinicId, 'dummy'),
-        encryptStorage: false,
-        directory: config.oneDir,
-        initialRecipes: [...RecipesStable, ...RecipesExperimental]
-    });
-
-    // Construct models
-    MessageBus.send('log', 'Construct models');
-    const leute = new LeuteModel(config.commServerUrl, false);
-    const connections = new ConnectionsModel(leute, {
-        commServerUrl: config.commServerUrl,
-        acceptIncomingConnections: true,
-        acceptUnknownInstances: true,
-        acceptUnknownPersons: true,
-        allowPairing: true,
-        pairingTokenExpirationDuration: 15000,
-        establishOutgoingConnections: true
-    });
-
-    // Construct models for the REST interface
-    const channelManager = new ChannelManager(leute);
-    const questionnaires = new QuestionnaireModel(channelManager);
-    const documentModel = new DocumentModel(channelManager);
-
-    // Initialize models
-    MessageBus.send('log', 'Initialize models');
-    await leute.init();
-    await connections.init();
-
-    // Initialize models needed for the REST interface
-    await channelManager.init();
-    await questionnaires.init();
-    await documentModel.init();
-
-    // Start REST
-    await startRestService(
-        connections,
-        config.restPort,
-        config.hostName,
-        config.restPassword,
-        config.oneDir
-    );
-
-    // Configure shutdown of models
-    const shutdown = async () => {
-        MessageBus.send('log', 'Shutdown models');
-        await leute.shutdown().catch(console.error);
-        await connections.shutdown().catch(console.error);
-
-        // Shutdown REST models
-        await channelManager.shutdown().catch(console.error);
-        await questionnaires.shutdown().catch(console.error);
-        await documentModel.shutdown().catch(console.error);
-
-        MessageBus.send('log', 'Shutdown REST server');
-        await stopRestService();
-
-        MessageBus.send('log', 'Close instance');
-        closeInstance();
-    };
-
-    process.once('SIGINT', () => {
-        shutdown().catch(console.error);
-    });
-})();
+main().catch(err => {
+    console.log('Caught error in main: ');
+    console.log(err);
+    process.exit(1);
+});

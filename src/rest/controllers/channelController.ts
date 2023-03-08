@@ -3,7 +3,6 @@ import {OEvent} from '@refinio/one.models/lib/misc/OEvent';
 import {createError} from '../errors';
 import {initChannelUtils, retrieveObjectsFromChannelRegistry} from '../utils/channelUtils';
 import type {DocumentController} from './documentController';
-import {mainUrl} from '../server';
 
 /**
  * This class handles the channels, which are used to facilitate most data exports.
@@ -18,7 +17,7 @@ export class ChannelController {
     // Oldest date ist the start of time 1970 :D
     private defaultTimestamp = 0;
 
-    constructor(router: Express, documentController: DocumentController) {
+    constructor(router: Express, documentController: DocumentController, urlPrefix: string) {
         this.router = router;
         // The channel is the main endpoint for data exports.
         // To export binary files like documents some information from the documentController are needed.
@@ -26,8 +25,8 @@ export class ChannelController {
 
         this.export = this.export.bind(this);
 
-        this.router.use(mainUrl + '/channels', this.export);
-        this.router.get(mainUrl + 'channels/export', this.export);
+        this.router.use(urlPrefix + '/channels', this.export);
+        this.router.get(urlPrefix + '/channels/export', this.export);
     }
 
     /**

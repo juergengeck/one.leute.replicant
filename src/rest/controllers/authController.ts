@@ -2,7 +2,6 @@
 import jwt from 'jsonwebtoken';
 import type {Express, NextFunction, Request, Response} from 'express';
 import {createError} from '../errors';
-import {mainUrl} from '../server';
 
 /**
  * This class handles the API login and request authentication.
@@ -19,15 +18,15 @@ export class AuthController {
     private readonly jwtSecretPhrase: string;
     private readonly restPassword: string;
 
-    constructor(router: Express, secret: string, restPassword: string) {
+    constructor(router: Express, secret: string, restPassword: string, urlPrefix: string) {
         this.router = router;
         this.jwtSecretPhrase = secret;
         this.restPassword = restPassword;
         this.requestHandler = this.requestHandler.bind(this);
         this.login = this.login.bind(this);
 
-        this.router.post(mainUrl + '/auth/login', this.login);
-        this.router.use(mainUrl, this.requestHandler);
+        this.router.post(urlPrefix + '/auth/login', this.login);
+        this.router.use(urlPrefix, this.requestHandler);
     }
 
     // login returns an access token which is then used for further requests.

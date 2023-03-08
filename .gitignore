@@ -15,8 +15,8 @@ test/**/*.d.ts.map
 test/testDb
 
 # Important unignores
-!DevelopmentConfiguration/leute.id.json
-!DevelopmentConfiguration/leute_secret.id.json
+!configs/leute.id.json
+!configs/leute_secret.id.json
 !@OneObjectInterfaces.d.ts
 
 # ONE Database

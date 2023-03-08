@@ -1,0 +1,22 @@
+{
+    "directory": "data",
+    "commServerUrl": "wss://comm10.dev.refinio.one",
+    "createEveryoneGroup": false,
+    "useFiler": false,
+    "useRestService": true,
+    "restServiceConfig": {
+        "apiUrlPrefix": "/api/v1",
+        "restPort": 9008,
+        "hostName": "replicant.leute.dev.refinio.one",
+        "restPassword": ""
+    },
+    "connectionsConfig": {
+        "commServerUrl": "wss://comm10.dev.refinio.one",
+        "acceptIncomingConnections": true,
+        "acceptUnknownInstances": true,
+        "acceptUnknownPersons": true,
+        "allowPairing": false,
+        "pairingTokenExpirationDuration": 2147483647,
+        "establishOutgoingConnections": false
+    }
+}

@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// noinspection JSValidateTypes
-
 'use strict';
 
 /*
@@ -10,11 +8,8 @@
   no-console,
   require-jsdoc,
   no-sync,
-  jsdoc/valid-types,
-  @typescript-eslint/explicit-function-return-type,
-  @typescript-eslint/no-use-before-define,
   @typescript-eslint/no-var-requires,
-  @typescript-eslint/no-unsafe-call
+  @typescript-eslint/no-use-before-define
  */
 
 /**
@@ -24,120 +19,78 @@
 
 const fs = require('fs');
 const {basename, dirname, join, sep} = require('path');
+const {promisify} = require('util');
 const {execSync} = require('child_process');
-
-const {chmod, mkdir, rmdir, readdir, readFile, writeFile, rename, unlink} = fs.promises;
 
 // @ts-ignore
 const babel = require('@babel/core');
 
-/** @type {Record<string, string[]>} */
 const PLATFORMS = {
     nodejs: ['commonjs', 'es2015'],
-    browser: ['es2015'],
-    rn: ['es2015']
+    browser: ['es2015']
 };
 
-/**
- * One of them will be added to the BABEL_OPTS.plugin array
- * @type {{systemjs: string, commonjs: *[], umd: string}}
- */
 const BABEL_MODULE_TARGETS = {
     // See https://babeljs.io/docs/en/next/babel-plugin-transform-modules-commonjs.html
-    commonjs: [
-        '@babel/plugin-transform-modules-commonjs',
-        {
-            noInterop: false
-        }
-    ],
+    commonjs: '@babel/plugin-transform-modules-commonjs',
     // See https://babeljs.io/docs/en/next/babel-plugin-transform-modules-systemjs.html
     systemjs: '@babel/plugin-transform-modules-systemjs',
     // See https://babeljs.io/docs/en/next/babel-plugin-transform-modules-umd.html
     umd: '@babel/plugin-transform-modules-umd'
 };
 
-/**
- * @type {{
- *   presets: string[],
- *   plugins: any[],
- *   comments: boolean,
- *   filename: string
- * }}
- */
 const BABEL_OPTS = {
-    presets: [
-        '@babel/preset-typescript'
-        // 'minify'
-    ],
+    presets: ['@babel/preset-typescript'],
+    sourceMap: true,
     plugins: [
-        [
-            '@babel/plugin-transform-typescript',
-            {
-                strictMode: true
-            }
-        ],
-        '@babel/plugin-proposal-class-properties',
-        '@babel/plugin-proposal-nullish-coalescing-operator',
-        '@babel/plugin-proposal-object-rest-spread',
-        '@babel/plugin-proposal-optional-chaining',
+        // https://babel.dev/docs/en/babel-plugin-transform-typescript
+        ['@babel/plugin-transform-typescript', {strictMode: true}],
+        // https://babel.dev/docs/en/babel-plugin-transform-runtime
         '@babel/plugin-transform-runtime'
     ],
     comments: false,
     filename: ''
 };
 
-/**
- * @param {unknown} thing
- * @returns {thing is Record<string, any>}
- */
-function isObject(thing) {
-    return typeof thing === 'object' && thing !== null;
-}
-
-/**
- * @param {string} s
- * @returns {s is 'nodejs'|'browser'|'rn'}
- */
-function isValidPlatformString(s) {
-    return s === 'nodejs' || s === 'browser' || s === 'rn';
-}
+const chmod = promisify(fs.chmod);
+const unlink = promisify(fs.unlink);
+const lstat = promisify(fs.lstat);
+const mkDir = promisify(fs.mkdir);
+const rmDir = promisify(fs.rmdir);
+const readDir = promisify(fs.readdir);
+const readFile = promisify(fs.readFile);
+const writeFile = promisify(fs.writeFile);
 
 /**
  * @returns {void}
  */
 function usage() {
     console.log(`
-Usage: node build.js or directly call ./build.js
-
-Options: [h | help | -h | --help]
-         [node|browser|rn|low|moddable]
-         [-m es2015|commonjs|systemjs|umd]
-         [-t target directory]
-         [-f script.ts]
+Usage: node build.js or ./build.js [help] [node|browser|rn|low|moddable] [-m es2015|commonjs|systemjs|umd] [-t target directory] [-f script.js]
 
 Options:
 
-  Platform target:
+  h | help | -h | --help   Show this usage text.
+
+  Target:
 
   nodejs     Build for node.js
+  lowjs      Build for low.js
+  moddable   Build for Moddable
   browser    Build for webbrowsers
   rn         Build for React Native
 
-  The target can also be given in package.json's refinio.platform.
-  All package.json starting from the current project root to the highest
-  (root) directory are searched for refinio.platform. The highest pakage.json
-  that contains this setting is used.
-  Specifying a target platform as command line argument takes precedence.
-  If no platform is provided "nodejs" will be the default.
+  NOTE: The target can also be given in environment variable ONE_TARGET_PLATFORM
+        Specifying a target platform as command line argument overrides the environment variable.
 
-  -m Choose the target module system. Default is CommonJS. Other options are ES2015,
+  -m Choose the target module system. Default is CommonJS, other options are ES2015,
      SystemJS and UMD (all names need to be without any capitalization).
 
   -t target directory Default is ./lib/
 
   The -f option is for processing source files individually, usually by a watcher process:
 
-  -f relative/path/script.ts
+  -f relative/path/script.js
 
   Example for how to use it to build for the "node.js" target in a WebStorm watcher process that
   watches source files for changes and calls build.js when it detects a change:
@@ -152,10 +105,10 @@ Options:
 
 /**
  * @param {string} dir
- * @returns {Promise<void|string>}
+ * @returns {Promise<void>}
  */
 function mkDirExistOkay(dir) {
-    return mkdir(dir, {recursive: true}).catch((err) => {
+    return mkDir(dir, {recursive: true}).catch(err => {
         if (err.code !== 'EEXIST') {
             throw err;
         }
@@ -164,14 +117,15 @@ function mkDirExistOkay(dir) {
 
 /**
  * @param {string} dir
- * @param {fs.Dirent} dirent - A node.js `Dirent` object
+ * @param {string} file
  * @returns {Promise<void>}
  */
-async function deleteFile(dir, dirent) {
-    const filePath = join(dir, dirent.name);
+async function deleteFile(dir, file) {
+    const filePath = join(dir, file);
+    const stats = await lstat(filePath);
 
-    if (dirent.isDirectory()) {
-        return deleteDirectory(filePath);
+    if (stats.isDirectory()) {
+        return await deleteDirectory(filePath);
     } else {
         return unlink(filePath);
     }
@@ -182,12 +136,11 @@ async function deleteFile(dir, dirent) {
  * @returns {Promise<void>}
  */
 async function deleteDirectory(dir) {
-    /** @type fs.Dirent[] */
     let files;
 
     try {
-        files = await readdir(dir, {withFileTypes: true});
-    } catch (/** @type any */ err) {
+        files = await readDir(dir);
+    } catch (err) {
         if (err.code === 'ENOENT') {
             // Nothing to remove? That's okay!
             return;
@@ -196,26 +149,29 @@ async function deleteDirectory(dir) {
         }
     }
 
-    await Promise.all(files.map((dirent) => deleteFile(dir, dirent)));
+    await Promise.all(files.map(file => deleteFile(dir, file)));
 
-    await rmdir(dir);
+    await rmDir(dir);
 }
 
 /**
  * @param {string} code
  * @param {object} options - See https://babeljs.io/docs/en/options
- * @returns {Promise<string>} Returns the transformed code string
+ * @returns {Promise<{code:string, map:SourceMap}>} Returns the transformed code string
  */
 function transform(code, options) {
     return new Promise((resolve, reject) => {
         // See https://babeljs.io/docs/en/babel-core
         // result: {code, map, ast}
-        babel.transform(code, options, (/** @type {Error|null}*/ err, /** @type {any}*/ result) => {
+        babel.transform(code, options, (/** @type Error*/ err, /** @type any*/ result) => {
             if (err) {
                 return reject(err);
             }
 
-            return resolve(result.code);
+            return resolve({
+                code: result.code.replace(/(\nimport [^"']+["'])([^"']+).[tj]s(["'];)/gm, '$1$2$3'),
+                map: result.map
+            });
         });
     });
 }
@@ -224,12 +180,10 @@ function transform(code, options) {
  * @param {string} targetDir - Where to write the transpiled file to
  * @param {string} srcDir - Directory relative to PROJECT_ROOT
  * @param {string} file - The filename without path
- * @param {string} system - nodejs, browser, rn
- * @param {string} moduleTarget - commonjs, es2015, systemjs, umd
  * @returns {Promise<void>}
  */
-async function transformAndWriteJsFile(targetDir, srcDir, file, system, moduleTarget) {
-    if (!file.endsWith('.ts')) {
+async function transformAndWriteJsFile(targetDir, srcDir, file) {
+    if (file.endsWith('.d.ts') || !file.endsWith('.ts')) {
         return;
     }
 
@@ -243,29 +197,22 @@ async function transformAndWriteJsFile(targetDir, srcDir, file, system, moduleTa
 
     const destination = join(targetDir, file.replace(/\.ts$/, ''));
 
-    if (file.endsWith('.d.ts')) {
-        if (targetDir === 'test') {
-            return;
-        }
+    console.log(`Processing file ${join(srcDir, file)} ⇒ ${destination}[.ts]`);
 
-        console.log(`Copying file ${join(srcDir, file)} ⇒ ${destination}.ts`);
-        await writeFile(destination + '.ts', code, {flag: 'w'});
-    } else {
-        BABEL_OPTS.filename = file;
+    BABEL_OPTS.filename = file;
 
-        const fileExtension =
-            targetDir !== 'test' && system === 'nodejs' && moduleTarget === 'es2015'
-                ? '.mjs'
-                : '.js';
+    const transformedCode = await transform(code, BABEL_OPTS);
 
-        console.log(`Processing file ${join(srcDir, file)} ⇒ ${destination}${fileExtension}`);
+    transformedCode.code += `\n//# sourceMappingURL=${file.replace(/\.ts$/, '')}.js.map`;
+    await writeFile(destination + '.js', transformedCode.code, {flag: 'w'});
 
-        const transformedCode = await transform(code, BABEL_OPTS);
-        await writeFile(destination + fileExtension, transformedCode, {flag: 'w'});
+    transformedCode.map.sources[0] = `../${srcDir}/` + transformedCode.map.sources[0];
+    await writeFile(destination + '.js.map', JSON.stringify(transformedCode.map), {
+        flag: 'w'
+    });
 
-        if (destination.endsWith(join('tools', file.replace(/\.ts$/, '')))) {
-            await chmod(destination + fileExtension, '755');
-        }
+    if (destination.endsWith(join('tools', file.replace(/\.ts$/, '')))) {
+        await chmod(destination + '.js', '755');
     }
 }
 
@@ -273,138 +220,49 @@ async function transformAndWriteJsFile(targetDir, srcDir, file, system, moduleTa
  * @param {string} srcDir
  * @param {string} targetDir
  * @param {string} system
- * @param {string} moduleTarget - One of commonjs, es2015, systemjs, umd
  * @returns {Promise<void>}
  */
-async function processAllFiles(srcDir, targetDir, system, moduleTarget) {
+async function processAllFiles(srcDir, targetDir, system) {
     console.log(`=> Processing directory ${srcDir}...`);
 
-    const files = await readdir(join(__dirname, srcDir));
+    const files = await readDir(join(__dirname, srcDir));
 
     for (const file of files) {
         const stats = fs.statSync(join(srcDir, file));
 
         if (stats.isDirectory()) {
-            await processAllFiles(join(srcDir, file), join(targetDir, file), system, moduleTarget);
+            if (!file.includes('system') || file.includes('system-' + system)) {
+                await processAllFiles(join(srcDir, file), join(targetDir, file), system);
+            }
         } else {
-            await transformAndWriteJsFile(targetDir, srcDir, file, system, moduleTarget);
+            await transformAndWriteJsFile(
+                srcDir.endsWith('system-' + system)
+                    ? targetDir.replace('system-' + system, 'system')
+                    : targetDir,
+                srcDir,
+                file
+            );
         }
     }
 }
 
 /**
  * @param {string} targetDir
- * @returns {Promise<boolean>}
+ * @returns {Promise<void>}
  */
 async function createDeclarationFiles(targetDir) {
-    let failed = false;
-
-    for (const dir of ['src', 'test']) {
-        console.log(`Calling tsc for ${dir} to create declaration and map files...`);
-
-        // The incremental build files can lead to unpredictable build issues for the full-build
-        // run, possibly because the target directory is deleted first.
-        try {
-            await unlink(join('.', `tsconfig.${dir}.tsbuildinfo`));
-        } catch (/** @type any */ err) {
-            if (err.code !== 'ENOENT') {
-                throw err;
-            }
-        }
-
-        try {
-            execSync(
-                `npx --no-install tsc -p ${dir}/tsconfig.json --outDir ` +
-                    (dir === 'test' ? 'test' : targetDir),
-                {
-                    stdio: 'inherit'
-                }
-            );
-        } catch (/** @type any */ err) {
-            failed = true;
-            console.error(
-                '\ntsc failed with ' +
-                    err.message +
-                    '   ERRORS CAN BE IGNORED if the declaration files were creasted.\n'
-            );
-        }
-    }
-
-    return failed;
-}
-
-/**
- * @param {string} dir
- * @returns {Promise<Record<string, any>|undefined>}
- */
-async function readPkgJsonRefinio(dir) {
-    const file = join(dir, 'package.json');
+    console.log('Calling tsc to create declaration and map files...');
 
     try {
-        const pJson = await readFile(file, 'utf8');
-        const pkgJson = JSON.parse(pJson);
-        return isObject(pkgJson) && isObject(pkgJson.refinio) ? pkgJson.refinio : undefined;
-    } catch (_err) {
-        // It is not a task of this build script to check for errors in package.json, and not
-        // finding the file is not an error to begin with.
-        return;
-    }
-}
-
-/**
- * Iterare directories starting with the project directory and then upwards all the was to "/".
- * Check for a `package.json` file. Check for `refinio.platform` (string property). Remember the
- * last find. Sop iterating at the top and return the last find or undefined.
- * @returns {Promise<string|undefined>}
- */
-async function findHighestPkgJsonRefinioPlatform() {
-    /** @type {('nodejs' | 'browser' | 'rn' | undefined)} */
-    let system;
-    let dir = __dirname;
-    let prevDir = '';
-
-    while (dir !== prevDir) {
-        const refinio = await readPkgJsonRefinio(dir);
-
-        if (isObject(refinio)) {
-            if (isValidPlatformString(refinio.platform)) {
-                system = refinio.platform;
-                console.log(
-                    `Found refinio.platform "${refinio.platform}" in ${join(dir, 'package.json')}`
-                );
-            } else {
-                console.log(
-                    `Invalid refinio.platform "${refinio.platform}" in ${join(dir, 'package.json')}`
-                );
-            }
+        execSync('tsc -p tsconfig.declarations.json --outDir ' + targetDir, {stdio: 'inherit'});
+    } catch (err) {
+        console.error('tsc failed with ' + err.message);
+    } finally {
+        // Remove extraneous system folders, the target platform's code has been written to system/
+        for (const p of Object.keys(PLATFORMS)) {
+            await deleteDirectory(join(targetDir, `system-${p}`));
         }
-
-        prevDir = dir;
-        dir = join(dir, '..');
     }
-
-    return system;
-}
-
-/**
- * The target platform. This determines which src/system-* folder is used and becomes
- * targetDir/system/
- * @returns {Promise<string>}
- */
-async function getSystem() {
-    let system;
-
-    if (process.argv.includes('nodejs')) {
-        system = 'nodejs';
-    } else if (process.argv.includes('browser')) {
-        system = 'browser';
-    } else if (process.argv.includes('rn') || process.argv.includes('react-native')) {
-        system = 'rn';
-    } else {
-        system = (await findHighestPkgJsonRefinioPlatform()) || 'nodejs';
-    }
-
-    return system;
 }
 
 /**
@@ -413,7 +271,7 @@ async function getSystem() {
  * @returns {string}
  */
 function setModuleTarget() {
-    const mIndex = process.argv.findIndex((arg) => arg.startsWith('-m'));
+    const mIndex = process.argv.findIndex(arg => arg.startsWith('-m'));
 
     const moduleTarget = mIndex >= 0 ? process.argv[mIndex + 1].toLocaleLowerCase() : 'commonjs';
 
@@ -442,7 +300,7 @@ function setModuleTarget() {
  * @returns {string}
  */
 function getTargetDir() {
-    const tIndex = process.argv.findIndex((arg) => arg.startsWith('-t'));
+    const tIndex = process.argv.findIndex(arg => arg.startsWith('-t'));
 
     if (tIndex >= 0) {
         const targetDir = process.argv[tIndex + 1];
@@ -462,7 +320,7 @@ function getTargetDir() {
  * @returns {string} Returns the filename or an empty string if no "-f" option was detected
  */
 function calledForSingleFile() {
-    const fIndex = process.argv.findIndex((arg) => arg.startsWith('-f'));
+    const fIndex = process.argv.findIndex(arg => arg.startsWith('-f'));
 
     if (fIndex >= 0) {
         const file = process.argv[fIndex + 1];
@@ -477,69 +335,74 @@ function calledForSingleFile() {
     return '';
 }
 
+async function hackySetVersionNumberForCommander() {
+    console.log('\nProcessing file lib/index.js to set version info from package.json...');
+    const version = JSON.parse(await readFile(join(__dirname, 'package.json'), 'utf8')).version;
+    const file = join(__dirname, 'lib', 'index.js');
+    const code = await readFile(file, 'utf8');
+    let replaceCount = 0;
+    await writeFile(
+        file,
+        code.replace(/\.version\('[^']+',/g, () => {
+            replaceCount += 1;
+            return `.version('${version}',`;
+        }),
+        {
+            flag: 'w'
+        }
+    );
+
+    if (replaceCount !== 1) {
+        console.error(
+            `Found ${replaceCount} ".version()" commands in lib/index.js, expecting exactly 1`
+        );
+        process.exit(1);
+    }
+
+    console.log('...lib/index.js version set from package.json to', version);
+}
+
 /**
  * @returns {Promise<void>}
  */
 async function run() {
-    const system = await getSystem();
+    const SYSTEM = 'nodejs';
     const targetDir = getTargetDir();
     const moduleTarget = setModuleTarget(); // Call with side effect
     const singleFile = calledForSingleFile();
 
     if (singleFile !== '') {
+        if (singleFile.startsWith('src/system') && !singleFile.startsWith(`src/system-${SYSTEM}`)) {
+            return;
+        }
+
         let destination = join(targetDir, dirname(singleFile).replace(/^src[\\/]?/, ''));
 
         if (singleFile.startsWith('test' + sep)) {
-            destination = destination.replace('lib' + sep, '');
+            destination = 'test';
         }
 
-        return transformAndWriteJsFile(
-            destination,
-            dirname(singleFile),
-            basename(singleFile),
-            system,
-            moduleTarget
-        );
+        if (singleFile.startsWith(`src${sep}system-${SYSTEM}${sep}`)) {
+            destination = join(targetDir, 'system');
+        }
+
+        await transformAndWriteJsFile(destination, dirname(singleFile), basename(singleFile));
+
+        if (singleFile.endsWith('index.js')) {
+            await hackySetVersionNumberForCommander();
+        }
     }
 
-    console.log(
-        `\n========== Begin building one.artemis.replicant (${moduleTarget}/${system}) ==========`
-    );
+    console.log(`\n========== Begin building one.replicant (${moduleTarget}/${SYSTEM}) ==========`);
 
     await deleteDirectory(targetDir);
-    await processAllFiles('src', targetDir, system, moduleTarget);
-    const failed = await createDeclarationFiles(targetDir);
-    await processAllFiles('test', 'test', system, moduleTarget);
+    await processAllFiles('src', targetDir, SYSTEM);
+    await createDeclarationFiles(targetDir);
+    await processAllFiles('test', 'test', SYSTEM);
 
-    console.log(
-        `========== Done building one.artemis.replicant (${moduleTarget}/${system}) ==========\n`
-    );
+    await hackySetVersionNumberForCommander();
 
-    // Only fail on nodejs - browser still has some errors because of node specific code in
-    // tests and other files
-    if (failed && system === 'nodejs') {
-        throw new Error(
-            'Tsc failed for at least one source file. Look at the console output for' +
-                ' further information.'
-        );
-    }
-}
-
-/**
- * @returns {void}
- */
-function runBuilForAllTargets() {
-    for (const platform of Object.keys(PLATFORMS)) {
-        for (const moduleSystem of PLATFORMS[platform]) {
-            execSync(
-                `node ./build.js ${platform} -t ${join(
-                    'builds',
-                    platform
-                )}.${moduleSystem} -m ${moduleSystem}`,
-                {stdio: 'inherit'}
-            );
-        }
-    }
+    console.log(`\n========== Done building one.replicant (${moduleTarget}/${SYSTEM}) ==========`);
 }
 
 if (
@@ -552,11 +415,7 @@ if (
     process.exit(0);
 }
 
-if (process.argv.includes('ALL')) {
-    runBuilForAllTargets();
-} else {
-    run().catch((err) => {
-        console.log(err.message);
-        process.exit(1);
-    });
-}
+run().catch(err => {
+    console.log(err.message);
+    process.exit(1);
+});
