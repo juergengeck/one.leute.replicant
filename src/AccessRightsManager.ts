@@ -64,7 +64,7 @@ export default class AccessRightsManager {
      */
     public async init(groups?: GroupConfig): Promise<void> {
         if (this.initialized) {
-            throw new Error('The SmilerAccessRightsModel is already initialized');
+            throw new Error('The AccessRightsModel is already initialized');
         }
 
         if (groups) {
