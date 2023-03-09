@@ -50,7 +50,7 @@ jobs:
 
             - name: Set filename
               id: release_info
-              run: echo ::set-output name=filename::${{ github.event.repository.name }}-dev.tar.gz
+              run: echo "filename=${{ github.event.repository.name }}-dev.tar.gz" >> $GITHUB_OUTPUT
 
             - name: Package zip
               run: |
