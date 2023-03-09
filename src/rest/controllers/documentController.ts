@@ -29,27 +29,27 @@ export class DocumentController {
     public router: Express;
 
     private readonly hostName: string;
-    private readonly mainUrl: string;
-    private readonly documentUrl: string;
+    private readonly urlPrefix: string;
+    private readonly documentUrlPrefix: string;
     private readonly oneDir: string;
 
     constructor(
         router: Express,
         hostName: string,
-        mainUrl: string,
-        documentUrl: string,
+        urlPrefix: string,
+        documentUrlPrefix: string,
         oneDir: string
     ) {
         this.router = router;
         this.hostName = hostName;
-        this.mainUrl = mainUrl;
-        this.documentUrl = documentUrl;
+        this.urlPrefix = urlPrefix;
+        this.documentUrlPrefix = documentUrlPrefix;
         this.oneDir = oneDir;
         this.createDocumentBlobUrl = this.createDocumentBlobUrl.bind(this);
         this.getDocument = this.getDocument.bind(this);
 
-        this.router.use(mainUrl + documentUrl, this.getDocument);
-        this.router.get(mainUrl + documentUrl + '/{resourceString}', this.getDocument);
+        this.router.use(urlPrefix + documentUrlPrefix, this.getDocument);
+        this.router.get(urlPrefix + documentUrlPrefix + '/{resourceString}', this.getDocument);
     }
 
     getDocument(req: Request, res: Response) {
@@ -110,7 +110,7 @@ export class DocumentController {
      * @param doc
      */
     createDocumentBlobUrl(doc: DocumentInfo_1_1_0): string {
-        return `https://${this.hostName}${this.mainUrl}${this.documentUrl}/${Buffer.from(
+        return `https://${this.hostName}${this.urlPrefix}${this.documentUrlPrefix}/${Buffer.from(
             encodeURI(JSON.stringify(doc))
         ).toString('base64')}`;
     }

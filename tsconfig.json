@@ -1,0 +1,43 @@
+{
+    "compilerOptions": {
+        "noEmit": true,
+        "alwaysStrict": true,
+        "outDir": "lib",
+        "isolatedModules": false,
+        "moduleResolution": "node",
+        "sourceMap": false,
+        "emitDeclarationOnly": false,
+        "declaration": false,
+        "declarationMap": false,
+        "downlevelIteration": false,
+        "esModuleInterop": true,
+        "importHelpers": false,
+        "importsNotUsedAsValues": "error",
+        "lib": ["esnext", "dom"],
+        "module": "esnext",
+        "target": "esnext",
+        "strict": true,
+        "newLine": "LF",
+        "allowJs": true,
+        "checkJs": false,
+        "noUnusedLocals": true,
+        "removeComments": true,
+        "preserveConstEnums": true,
+        "forceConsistentCasingInFileNames": true,
+        "noImplicitReturns": true,
+        "types": ["@OneCoreTypes", "@types/mocha", "node"]
+    },
+    "include": [
+        "src/*.ts",
+        "src/*/*.ts",
+        "test/*/*.ts",
+        "test/*.ts"
+    ],
+    "exclude": [
+        "node_modules/@refinio/one.core/src/",
+        "node_modules/@refinio/one.core/src/**",
+        "node_modules/@refinio/one.models/src/",
+        "node_modules/@refinio/one.models/src/**",
+        ".*.js"
+    ]
+}

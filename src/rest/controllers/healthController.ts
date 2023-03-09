@@ -7,7 +7,6 @@ import {
 import {createError} from '../errors';
 import type {ConnectionsModel} from '@refinio/one.models/lib/models';
 import {createMessageBus} from '@refinio/one.core/lib/message-bus';
-import {mainUrl} from '../server';
 import {intervalToDuration} from 'date-fns';
 
 export const MessageBus = createMessageBus('HealthController');
@@ -34,14 +33,14 @@ export class HealthController {
     private connectionsModel: ConnectionsModel;
     private readonly serverUpTime: Date;
 
-    constructor(router: Express, connectionsModel: ConnectionsModel, serverUpTime: Date) {
+    constructor(router: Express, connectionsModel: ConnectionsModel, serverUpTime: Date, urlPrefix: string) {
         this.router = router;
         this.connectionsModel = connectionsModel;
         this.serverUpTime = serverUpTime;
 
         this.getHealth = this.getHealth.bind(this);
 
-        this.router.get(mainUrl + '/health', this.getHealth);
+        this.router.get(urlPrefix + '/health', this.getHealth);
     }
 
     getUptime() {

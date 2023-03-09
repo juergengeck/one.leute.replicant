@@ -2,12 +2,17 @@
 # Project specific
 #########
 /node_modules
-config.json
-leute.id.json
-leute_secret.id.json
+/mnt
+/config.json
+/leute.id.json
+/leute_secret.id.json
+/glue.id.json
+/glue_secret.id.json
 
 test/*.js
 test/**/*.js
+test/*.js.map
+test/**/*.js.map
 test/*.d.ts
 test/**/*.d.ts
 test/*.d.ts.map
@@ -15,12 +20,12 @@ test/**/*.d.ts.map
 test/testDb
 
 # Important unignores
-!DevelopmentConfiguration/leute.id.json
-!DevelopmentConfiguration/leute_secret.id.json
 !@OneObjectInterfaces.d.ts
 
 # ONE Database
-/OneDB
+/data_filer
+/data_glue
+/data_leute
 
 # Generated code
 /lib
