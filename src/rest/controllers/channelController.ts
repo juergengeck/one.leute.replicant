@@ -36,7 +36,7 @@ export class ChannelController {
      * @param req
      * @param res
      */
-    async export(req: Request, res: Response) {
+    async export(req: Request, res: Response): Promise<unknown> {
         const {from, channelId} = req.query;
 
         // create a new onCancel event on every request - pass it to the iterator
@@ -48,9 +48,11 @@ export class ChannelController {
         });
 
         let fromTimestamp: number | null = this.defaultTimestamp;
+
         if (from !== undefined) {
             // from is a number probably because of osprey magic
-            const fromString = '' + from;
+            // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+            const fromString = `${from}`;
 
             if (fromString.length !== 8) {
                 return res
@@ -60,15 +62,16 @@ export class ChannelController {
 
             // from format YYYYMMDD
             // e.g.        20201028
-            const year = parseInt(fromString.slice(0, 4));
-            let month = parseInt(fromString.slice(4, 6)) - 1;
-            const day = parseInt(fromString.slice(6, 8));
+            const year = parseInt(fromString.slice(0, 4), 10);
+            const month = parseInt(fromString.slice(4, 6), 10) - 1;
+            const day = parseInt(fromString.slice(6, 8), 10);
             const date = new Date(Date.UTC(year, month, day));
             fromTimestamp = date.valueOf();
         }
-        let firstIteration = true;
 
         try {
+            let firstIteration = true;
+
             for await (const channelEntryRestResponse of retrieveObjectsFromChannelRegistry(
                 fromTimestamp,
                 onCancel,
@@ -86,9 +89,12 @@ export class ChannelController {
                     res.write(JSON.stringify(channelEntryRestResponse));
                 }
             }
+
             return res.end(']');
         } catch (e) {
             try {
+                // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+                // @ts-ignore
                 return res.writeHead(404).end(e.message);
             } catch (ignore) {
                 return res.writeHead(500).end(createError('CC-E1'));

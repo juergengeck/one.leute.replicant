@@ -1,5 +1,5 @@
 {
-    "directory": "data",
+    "directory": "data_filer",
     "commServerUrl": "wss://comm10.dev.refinio.one",
     "createEveryoneGroup": true,
     "useFiler": true,

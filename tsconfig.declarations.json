@@ -1,0 +1,39 @@
+{
+    "compilerOptions": {
+        "noEmit": false,
+        "alwaysStrict": true,
+        "outDir": "./lib",
+        "isolatedModules": false,
+        "moduleResolution": "node",
+        "sourceMap": true,
+        "emitDeclarationOnly": true,
+        "declaration":true,
+        "declarationMap": true,
+        "downlevelIteration": true,
+        "esModuleInterop": true,
+        "lib": ["esnext", "dom"],
+        "module": "es2015",
+        "target": "esnext",
+        "strict": true,
+        "newLine": "LF",
+        "allowJs": false,
+        "checkJs": false,
+        "noUnusedLocals": true,
+        "removeComments": false,
+        "preserveConstEnums": true,
+        "forceConsistentCasingInFileNames": true,
+        "noImplicitReturns": true
+    },
+    "include": [
+        "src"
+    ],
+    "exclude": [
+        "node_modules/@refinio/one.core/src/",
+        "node_modules/@refinio/one.core/src/**",
+        "node_modules/@refinio/one.models/src/",
+        "node_modules/@refinio/one.models/src/**",
+        ".*.js",
+        "builds",
+        "doc"
+    ]
+}

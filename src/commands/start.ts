@@ -5,7 +5,7 @@ import {assignConfigOption, readJsonFileOrEmpty} from '../misc/configHelper';
 import {DefaultFilerConfig} from '../filer/FilerConfig';
 import Replicant from '../Replicant';
 import {checkReplicantConfig, DefaultReplicantConfig} from '../ReplicantConfig';
-import {DefaultRestServiceConfig} from "../rest/RestServiceConfig";
+import {DefaultRestServiceConfig} from '../rest/RestServiceConfig';
 
 export const startCommand = new Command('start');
 
@@ -74,28 +74,28 @@ startCommand
     .option(
         '--rest <boolean>',
         'Enable REST service. Defaults to' +
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-        ` "${DefaultReplicantConfig.useRestService}" if not found in config.`
+            // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+            ` "${DefaultReplicantConfig.useRestService}" if not found in config.`
     )
     .option(
         '--rest-password <string>',
         'The password for authentication at rest service. Defaults to' +
-        ` "${DefaultRestServiceConfig.restPassword}" if not found in config.`
+            ` "${DefaultRestServiceConfig.restPassword}" if not found in config.`
     )
     .option(
         '--rest-port <number>',
         'The port on which the service will listen. Defaults to' +
-        ` "${DefaultRestServiceConfig.restPort}" if not found in config.`
+            ` "${DefaultRestServiceConfig.restPort}" if not found in config.`
     )
     .option(
         '--rest-host <string>',
         'The hostname used for the rest service. Defaults to' +
-        ` "${DefaultRestServiceConfig.hostName}" if not found in config.`
+            ` "${DefaultRestServiceConfig.hostName}" if not found in config.`
     )
     .option(
         '--rest-prefix <string>',
         'The prefix used for the rest api. Defaults to' +
-        ` "${DefaultRestServiceConfig.apiUrlPrefix}" if not found in config.`
+            ` "${DefaultRestServiceConfig.apiUrlPrefix}" if not found in config.`
     )
     .action(async options => {
         try {
@@ -110,15 +110,23 @@ startCommand
 
             assignConfigOption(replicantConfig, 'commServerUrl', options.commServerUrl);
             assignConfigOption(replicantConfig, 'useFiler', options.filer);
-            assignConfigOption(replicantConfig, 'filer.pairingUrl', options.pairingUrl);
-            assignConfigOption(replicantConfig, 'filer.iomMode', options.pairingIomMode);
-            assignConfigOption(replicantConfig, 'filer.logCalls', options.filerLogCalls);
-            assignConfigOption(replicantConfig, 'filer.mountPoint', options.filerMountPoint);
+            assignConfigOption(replicantConfig, 'filerConfig.pairingUrl', options.pairingUrl);
+            assignConfigOption(replicantConfig, 'filerConfig.iomMode', options.pairingIomMode);
+            assignConfigOption(replicantConfig, 'filerConfig.logCalls', options.filerLogCalls);
+            assignConfigOption(replicantConfig, 'filerConfig.mountPoint', options.filerMountPoint);
             assignConfigOption(replicantConfig, 'useRestService', options.rest);
             assignConfigOption(replicantConfig, 'restServiceConfig.restPort', options.restPort);
             assignConfigOption(replicantConfig, 'restServiceConfig.hostName', options.restHost);
-            assignConfigOption(replicantConfig, 'restServiceConfig.apiUrlPrefix', options.restPrefix);
-            assignConfigOption(replicantConfig, 'restServiceConfig.restPassword', options.restPassword);
+            assignConfigOption(
+                replicantConfig,
+                'restServiceConfig.apiUrlPrefix',
+                options.restPrefix
+            );
+            assignConfigOption(
+                replicantConfig,
+                'restServiceConfig.restPassword',
+                options.restPassword
+            );
 
             // If no credentials exist create them
             const replicant = new Replicant(replicantConfig);

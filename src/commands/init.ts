@@ -4,7 +4,7 @@ import {generateNewIdentity} from '@refinio/one.models/lib/misc/IdentityExchange
 import type {IdentityWithSecrets} from '@refinio/one.models/lib/misc/IdentityExchange';
 import {
     readIdentityWithSecretsFile,
-    writeNewIdentityToFile
+    readOrCreateIdentityWithSecretsFile
 } from '@refinio/one.models/lib/misc/IdentityExchange-fs';
 import Replicant from '../Replicant';
 import {DefaultConfigLocation, getStorageDirectoryFromConfig} from '../misc/commandsHelper';
@@ -27,9 +27,12 @@ initCommand
     )
     .option(
         '-i, --identityFile <string>',
-        'Use this identity file with secrets to initialze the instance'
+        'Use this identity file with secrets to initialize the instance'
     )
-    .option('-I, --createIdentityFile <string>', 'Creates the identity files with this prefix')
+    .option(
+        '-I, --identityFileCreate <string>',
+        'Use this identity file with secrets to initialize the instance. Creates new ones if none exist'
+    )
     .option(
         '-u, --url <string>',
         'When creating a new identity use this url. If readong an identity file overwrite the' +
@@ -45,6 +48,7 @@ initCommand
         'When creating a new identity use this instance name. If reading an identity file' +
             ' overwrite the instance name with this one.'
     )
+    .option('--nofail-exists', 'When the instance already exists, exit without an error.')
     .action(async options => {
         try {
             const storageDirectory = await getStorageDirectoryFromConfig(
@@ -53,16 +57,23 @@ initCommand
             );
 
             if (await Replicant.instanceExists(storageDirectory)) {
-                console.log(
-                    `${COLOR.FG_RED}Replicant instance already exists. Delete it before you initialize a new one.${COLOR.OFF}`
-                );
-                process.exit(1);
+                if (options.nofailExists) {
+                    console.log(
+                        `${COLOR.FG_YELLOW}Replicant instance already exists - skipping initialization.${COLOR.OFF}`
+                    );
+                    process.exit(0);
+                } else {
+                    console.log(
+                        `${COLOR.FG_RED}Replicant instance already exists. Delete it before you initialize a new one.${COLOR.OFF}`
+                    );
+                    process.exit(1);
+                }
             }
 
             let identityFile: IdentityWithSecrets;
 
             if (options.identityFile) {
-                if (options.createIdentityFile) {
+                if (options.identityFileCreate) {
                     console.log(
                         `${COLOR.FG_RED}--identityFile and --createIdentityFile are mutually exclusive${COLOR.OFF}`
                     );
@@ -92,17 +103,19 @@ initCommand
                         `${COLOR.FG_YELLOW}Overwriting person email of identity file with ${options.instanceName}${COLOR.OFF}`
                     );
                 }
-            } else if (options.createIdentityFile) {
-                console.log(`Creating new identity file ${options.createIdentityFile}`);
+            } else if (options.identityFileCreate) {
+                console.log(
+                    `Creating new identity file "${options.identityFileCreate}" if it does not exist`
+                );
 
-                const newIdentity = await writeNewIdentityToFile(
-                    options.createIdentityFile,
+                identityFile = await readOrCreateIdentityWithSecretsFile(
+                    options.identityFileCreate,
+                    // @ts-ignore - I forgot to make this parameter optional in one.models, but it works if it is undefined
+                    // We need to change this in one.models in a future version, but I don't have time right now.
                     options.url,
                     options.personEmail,
                     options.instanceName
                 );
-
-                identityFile = newIdentity.secret;
             } else {
                 const newIdentity = await generateNewIdentity(
                     options.url,
