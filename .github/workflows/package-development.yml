@@ -10,25 +10,25 @@ jobs:
 
         steps:
             # Setup env
-            - uses: actions/checkout@v2
-            - uses: webfactory/ssh-agent@v0.4.1
+            - uses: actions/checkout@v3
+            - uses: webfactory/ssh-agent@v0.7
               with:
                   ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-            - uses: aws-actions/configure-aws-credentials@v1
+            - uses: aws-actions/configure-aws-credentials@v1-node16
               with:
                   aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
                   aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
                   aws-region: eu-central-1
 
             - name: Setup Node
-              uses: actions/setup-node@v1
+              uses: actions/setup-node@v3
               with:
-                  node-version: 16.x
+                  node-version: 18
 
             - name: Cache Node Modules
               id: cache-node-modules
-              uses: actions/cache@v2
+              uses: actions/cache@v3
               with:
                   path: node_modules
                   key: node-modules-${{ hashFiles('package-lock.json') }}
@@ -57,6 +57,7 @@ jobs:
                   cd ..
                   tar -czvf ${{steps.release_info.outputs.filename}} ${{ github.event.repository.name }}/lib ${{github.event.repository.name}}/node_modules
                   mv ${{steps.release_info.outputs.filename}} ${{ github.event.repository.name }}/
+
             - name: Upload to s3
               run: >
                   aws s3 cp ${{steps.release_info.outputs.filename}} s3://refinio-artefacts --metadata
@@ -68,8 +69,8 @@ jobs:
 
             # AWS CodeDeploy
             - id: deploy
-              uses: webfactory/create-aws-codedeploy-deployment@v0.2.2
-            - uses: peter-evans/commit-comment@v1
+              uses: webfactory/create-aws-codedeploy-deployment@v0.4.0
+            - uses: peter-evans/commit-comment@v2
               with:
                   token: ${{ secrets.GITHUB_TOKEN }}
                   body: |
