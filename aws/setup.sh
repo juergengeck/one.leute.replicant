@@ -1,0 +1,15 @@
+LEUTE_SERVICE=refinio-leute-replicant.service
+LEUTE_ARCHIVE=one.leute.replicant-dev.tar.gz
+GLUE_DIR=one.glue.replicant
+
+# Stop the service
+sudo systemctl stop $LEUTE_SERVICE
+
+# Update the source
+cd /home/ubuntu
+aws s3 cp s3://refinio-artefacts/$LEUTE_ARCHIVE ./
+tar -xf $LEUTE_ARCHIVE
+mkdir -p $GLUE_DIR && tar -xf $LEUTE_ARCHIVE -C $GLUE_DIR
+
+# Start the service
+sudo systemctl start $LEUTE_SERVICE

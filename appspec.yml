@@ -5,7 +5,7 @@ permissions:
     owner: ubuntu
 hooks:
   ApplicationStart:
-    - location: CodeDeployScripts/setup.sh
+    - location: aws/setup.sh
       timeout: 30
       runas: ubuntu
 
