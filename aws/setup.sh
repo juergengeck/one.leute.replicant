@@ -9,7 +9,7 @@ sudo systemctl stop $LEUTE_SERVICE
 cd /home/ubuntu
 aws s3 cp s3://refinio-artefacts/$LEUTE_ARCHIVE ./
 tar -xf $LEUTE_ARCHIVE
-mkdir -p $GLUE_DIR && tar -xf $LEUTE_ARCHIVE -C $GLUE_DIR
+mkdir -p $GLUE_DIR && tar -xf $LEUTE_ARCHIVE -C $GLUE_DIR --strip-components=1
 
 # Start the service
 sudo systemctl start $LEUTE_SERVICE
