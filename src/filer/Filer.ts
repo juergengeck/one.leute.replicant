@@ -72,7 +72,7 @@ export class Filer {
             try {
                 await fn();
             } catch (e) {
-                console.error('Failed to exscute shutdown routine', e);
+                console.error('Filer: Failed to execute shutdown routine', e);
             }
         }
         this.shutdownFunctions = [];
