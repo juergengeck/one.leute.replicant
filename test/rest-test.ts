@@ -37,7 +37,7 @@ import {startRestService, stopRestService} from '../lib/rest/server';
 
 // REST Server
 const PORT = 9004;
-const HOST_NAME = 'replicant.smiler.dev.refinio.one';
+const HOST_NAME = 'replicant.leute.dev.refinio.one';
 const REST_PASSWORD = 'ForTestPurposesOnly;)';
 let signedAccessToken = '';
 
