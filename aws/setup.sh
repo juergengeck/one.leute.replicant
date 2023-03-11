@@ -1,4 +1,5 @@
 LEUTE_SERVICE=refinio-leute-replicant.service
+LEUTE_DIR=one.leute.replicant
 LEUTE_ARCHIVE=one.leute.replicant-dev.tar.gz
 
 GLUE_SERVICE=refinio-glue-replicant.service
@@ -6,6 +7,9 @@ GLUE_DIR=one.glue.replicant
 
 # Stop the service
 sudo systemctl stop $LEUTE_SERVICE
+sudo systemctl stop $GLUE_SERVICE
+
+sudo umount $LEUTE_DIR/mnt 
 
 # Update the source
 cd /home/ubuntu
