@@ -1,5 +1,7 @@
 LEUTE_SERVICE=refinio-leute-replicant.service
 LEUTE_ARCHIVE=one.leute.replicant-dev.tar.gz
+
+GLUE_SERVICE=refinio-glue-replicant.service
 GLUE_DIR=one.glue.replicant
 
 # Stop the service
@@ -13,3 +15,4 @@ mkdir -p $GLUE_DIR && tar -xf $LEUTE_ARCHIVE -C $GLUE_DIR --strip-components=1
 
 # Start the service
 sudo systemctl start $LEUTE_SERVICE
+sudo systemctl start $GLUE_SERVICE
