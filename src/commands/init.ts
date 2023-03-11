@@ -7,8 +7,12 @@ import {
     readOrCreateIdentityWithSecretsFile
 } from '@refinio/one.models/lib/misc/IdentityExchange-fs';
 import Replicant from '../Replicant';
-import {DefaultConfigLocation, getStorageDirectoryFromConfig} from '../misc/commandsHelper';
-import {DefaultReplicantConfig} from '../ReplicantConfig';
+import {DefaultConfigLocation} from '../misc/commandsHelper';
+import {checkReplicantConfig, DefaultReplicantConfig} from '../ReplicantConfig';
+import {
+    fillMissingWithDefaults,
+    readJsonFileOrEmpty
+} from '../misc/configHelper';
 
 export const initCommand = new Command('init');
 
@@ -35,9 +39,11 @@ initCommand
     )
     .option(
         '-u, --url <string>',
-        'When creating a new identity use this url. If readong an identity file overwrite the' +
-            ' url with this one.'
+        'When creating a new identity use this url. If reading an identity file overwrite the' +
+            ' url with this one. Defaults to the commServerUrl of the config file or to the default' +
+            ` value "${DefaultReplicantConfig.commServerUrl}" if the config file has no such value.`
     )
+    .option('--nourl <string>', 'When creating a new identity omit url.')
     .option(
         '-p, --personEmail <string>',
         'When creating a new identity use this person email. If reading an identity file' +
@@ -51,10 +57,13 @@ initCommand
     .option('--nofail-exists', 'When the instance already exists, exit without an error.')
     .action(async options => {
         try {
-            const storageDirectory = await getStorageDirectoryFromConfig(
-                options.directory,
-                options.config
+            const replicantConfig = fillMissingWithDefaults(
+                checkReplicantConfig(await readJsonFileOrEmpty(options.config || 'config.json')),
+                DefaultReplicantConfig
             );
+
+            const storageDirectory = replicantConfig.directory;
+            const url = options.nourl ? undefined : options.url || replicantConfig.commServerUrl;
 
             if (await Replicant.instanceExists(storageDirectory)) {
                 if (options.nofailExists) {
@@ -83,13 +92,6 @@ initCommand
                 console.log(`Using identity file ${options.identityFile}`);
                 identityFile = await readIdentityWithSecretsFile(options.identityFile);
 
-                if (options.url !== undefined) {
-                    identityFile.url = options.url;
-                    console.log(
-                        `${COLOR.FG_YELLOW}Overwriting url of identity file with ${options.url}${COLOR.OFF}`
-                    );
-                }
-
                 if (options.personEmail !== undefined) {
                     identityFile.personEmail = options.personEmail;
                     console.log(
@@ -112,13 +114,13 @@ initCommand
                     options.identityFileCreate,
                     // @ts-ignore - I forgot to make this parameter optional in one.models, but it works if it is undefined
                     // We need to change this in one.models in a future version, but I don't have time right now.
-                    options.url,
+                    url,
                     options.personEmail,
                     options.instanceName
                 );
             } else {
                 const newIdentity = await generateNewIdentity(
-                    options.url,
+                    url,
                     options.personEmail,
                     options.instanceName
                 );

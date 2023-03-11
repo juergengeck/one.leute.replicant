@@ -115,7 +115,6 @@ export default class Replicant {
 
         await this.leuteModel.init();
         await this.iomManager.init();
-
         await this.channelManager.init();
         await this.consentFile.init(this.channelManager);
         await this.questionnaires.init();
@@ -136,10 +135,14 @@ export default class Replicant {
         if (this.filer) {
             await this.filer.init();
         }
+
         if (this.restService) {
             await this.restService.init(this.config.directory);
         }
 
+        // Special stuff after init
+        await this.topicModel.createGlueTopic();
+        await this.topicModel.createEveryoneTopic();
         await this.setPersonNameToInitialIdentityIfNone();
     }
 
