@@ -11,6 +11,7 @@ import DebugFileSystem from '@refinio/one.models/lib/fileSystems/DebugFileSystem
 import TypesFileSystem from '@refinio/one.models/lib/fileSystems/TypesFileSystem';
 import PairingFileSystem from '@refinio/one.models/lib/fileSystems/PairingFileSystem';
 import ChatFileSystem from '@refinio/one.models/lib/fileSystems/ChatFileSystem';
+import ProfilesFileSystem from '@refinio/one.models/lib/fileSystems/ProfilesFileSystem';
 
 import {PLATFORMS} from '@refinio/one.core/lib/platforms';
 import {platform} from '@refinio/one.core/lib/system/platform';
@@ -103,6 +104,7 @@ export class Filer {
         );
         const objectsFileSystem = new ObjectsFileSystem();
         const typesFileSystem = new TypesFileSystem();
+        const profilesFileSystem = new ProfilesFileSystem(this.models.leuteModel);
 
         debugFileSystem.commitHash = COMMIT_HASH;
 
@@ -112,6 +114,7 @@ export class Filer {
         await rootFileSystem.mountFileSystem('/invites', pairingFileSystem);
         await rootFileSystem.mountFileSystem('/objects', objectsFileSystem);
         await rootFileSystem.mountFileSystem('/types', typesFileSystem);
+        await rootFileSystem.mountFileSystem('/profiles', profilesFileSystem);
 
         return rootFileSystem;
     }
