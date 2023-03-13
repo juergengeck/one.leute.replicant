@@ -90,7 +90,8 @@ export default class Replicant {
                     leuteModel: this.leuteModel,
                     notifications: this.notifications,
                     topicModel: this.topicModel,
-                    iomManager: this.iomManager
+                    iomManager: this.iomManager,
+                    questionnaireModel: this.questionnaires
                 },
                 this.config.filerConfig
             );

@@ -1,6 +1,6 @@
 import {COLOR} from '@refinio/one.core/lib/logger';
 import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem';
-import type {ConnectionsModel} from '@refinio/one.models/lib/models';
+import type {ConnectionsModel, QuestionnaireModel} from '@refinio/one.models/lib/models';
 import type {ChannelManager, LeuteModel, TopicModel} from '@refinio/one.models/lib/models';
 import type IoMManager from '@refinio/one.models/lib/models/IoM/IoMManager';
 import type Notifications from '@refinio/one.models/lib/models/Notifications';
@@ -11,6 +11,7 @@ import DebugFileSystem from '@refinio/one.models/lib/fileSystems/DebugFileSystem
 import TypesFileSystem from '@refinio/one.models/lib/fileSystems/TypesFileSystem';
 import PairingFileSystem from '@refinio/one.models/lib/fileSystems/PairingFileSystem';
 import ChatFileSystem from '@refinio/one.models/lib/fileSystems/ChatFileSystem';
+import QuestionnairesFileSystem from '@refinio/one.models/lib/fileSystems/QuestionnairesFileSystem';
 
 import {PLATFORMS} from '@refinio/one.core/lib/platforms';
 import {platform} from '@refinio/one.core/lib/system/platform';
@@ -28,6 +29,7 @@ export interface FilerModels {
     notifications: Notifications;
     topicModel: TopicModel;
     iomManager: IoMManager;
+    questionnaireModel: QuestionnaireModel;
 }
 
 /**
@@ -103,6 +105,9 @@ export class Filer {
         );
         const objectsFileSystem = new ObjectsFileSystem();
         const typesFileSystem = new TypesFileSystem();
+        const questionnairesFileSystem = new QuestionnairesFileSystem(
+            this.models.questionnaireModel
+        );
 
         debugFileSystem.commitHash = COMMIT_HASH;
 
@@ -112,6 +117,7 @@ export class Filer {
         await rootFileSystem.mountFileSystem('/invites', pairingFileSystem);
         await rootFileSystem.mountFileSystem('/objects', objectsFileSystem);
         await rootFileSystem.mountFileSystem('/types', typesFileSystem);
+        await rootFileSystem.mountFileSystem('/questionnaires', questionnairesFileSystem);
 
         return rootFileSystem;
     }
