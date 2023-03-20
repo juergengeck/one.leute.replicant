@@ -117,6 +117,7 @@ startCommand
             assignConfigOption(replicantConfig, 'useRestService', options.rest);
             assignConfigOption(replicantConfig, 'restServiceConfig.restPort', options.restPort);
             assignConfigOption(replicantConfig, 'restServiceConfig.hostName', options.restHost);
+            assignConfigOption(replicantConfig, 'directory', options.directory);
             assignConfigOption(
                 replicantConfig,
                 'restServiceConfig.apiUrlPrefix',
