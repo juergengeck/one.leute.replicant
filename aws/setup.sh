@@ -11,14 +11,14 @@ GLUE_DIR=one.glue.replicant
 sudo systemctl stop $LEUTE_SERVICE
 sudo systemctl stop $GLUE_SERVICE
 
-# Unmount filer
-sudo umount $HOME/$LEUTE_DIR/mnt 
-
-# Update the source
+# Update the files
 cd $HOME
 aws s3 cp s3://refinio-artefacts/$LEUTE_ARCHIVE ./
 tar -xf $LEUTE_ARCHIVE
+cp $LEUTE_DIR/configs/leute.json $LEUTE_DIR/config.json
+
 mkdir -p $GLUE_DIR && tar -xf $LEUTE_ARCHIVE -C $GLUE_DIR --strip-components=1
+cp $GLUE_DIR/configs/glue.json $GLUE_DIR/config.json
 
 # Start the service
 sudo systemctl start $LEUTE_SERVICE

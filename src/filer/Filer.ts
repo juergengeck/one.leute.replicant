@@ -1,6 +1,6 @@
 import {COLOR} from '@refinio/one.core/lib/logger';
 import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem';
-import type {ConnectionsModel, JournalModel} from '@refinio/one.models/lib/models';
+import type {ConnectionsModel, JournalModel, QuestionnaireModel} from '@refinio/one.models/lib/models';
 import type {ChannelManager, LeuteModel, TopicModel} from '@refinio/one.models/lib/models';
 import type IoMManager from '@refinio/one.models/lib/models/IoM/IoMManager';
 import type Notifications from '@refinio/one.models/lib/models/Notifications';
@@ -12,6 +12,7 @@ import TypesFileSystem from '@refinio/one.models/lib/fileSystems/TypesFileSystem
 import PairingFileSystem from '@refinio/one.models/lib/fileSystems/PairingFileSystem';
 import ChatFileSystem from '@refinio/one.models/lib/fileSystems/ChatFileSystem';
 import JournalFileSystem from '@refinio/one.models/lib/fileSystems/JournalFileSystem';
+import QuestionnairesFileSystem from '@refinio/one.models/lib/fileSystems/QuestionnairesFileSystem';
 
 import {PLATFORMS} from '@refinio/one.core/lib/platforms';
 import {platform} from '@refinio/one.core/lib/system/platform';
@@ -30,6 +31,7 @@ export interface FilerModels {
     topicModel: TopicModel;
     iomManager: IoMManager;
     journalModel: JournalModel;
+    questionnaireModel: QuestionnaireModel;
 }
 
 /**
@@ -106,6 +108,9 @@ export class Filer {
         const objectsFileSystem = new ObjectsFileSystem();
         const typesFileSystem = new TypesFileSystem();
         const journalFileSystem = new JournalFileSystem(this.models.journalModel);
+        const questionnairesFileSystem = new QuestionnairesFileSystem(
+            this.models.questionnaireModel
+        );
 
         debugFileSystem.commitHash = COMMIT_HASH;
 
@@ -116,6 +121,7 @@ export class Filer {
         await rootFileSystem.mountFileSystem('/objects', objectsFileSystem);
         await rootFileSystem.mountFileSystem('/types', typesFileSystem);
         await rootFileSystem.mountFileSystem('/journal', journalFileSystem);
+        await rootFileSystem.mountFileSystem('/questionnaires', questionnairesFileSystem);
 
         return rootFileSystem;
     }

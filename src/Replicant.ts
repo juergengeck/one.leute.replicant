@@ -118,7 +118,8 @@ export default class Replicant {
                     notifications: this.notifications,
                     topicModel: this.topicModel,
                     iomManager: this.iomManager,
-                    journalModel: this.journalModel
+                    journalModel: this.journalModel,
+                    questionnaireModel: this.questionnaires
                 },
                 this.config.filerConfig
             );
