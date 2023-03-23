@@ -6,6 +6,7 @@ import {
     ConnectionsModel,
     ConsentModel,
     DocumentModel,
+    JournalModel,
     LeuteModel,
     QuestionnaireModel,
     TopicModel
@@ -28,6 +29,11 @@ import AccessRightsManager from './AccessRightsManager';
 import type {ReplicantConfig} from './ReplicantConfig';
 import {DefaultReplicantConfig} from './ReplicantConfig';
 import RestService from './rest/RestService';
+import type {QueryOptions} from '@refinio/one.models/lib/models/ChannelManager';
+
+export const questionnaireJournalType = 'QuestionnaireResponses';
+export const personStatusJournalType = 'PersonStatus';
+export const personImageJournalType = 'PersonImage';
 
 /**
  * This class is the central component for the replicant.
@@ -50,6 +56,7 @@ export default class Replicant {
     private readonly iomManager: IoMManager;
     private readonly documents: DocumentModel;
     private readonly topicModel: TopicModel;
+    private readonly journalModel: JournalModel;
     private readonly notifications: Notifications;
     private readonly filer?: Filer;
     private readonly restService?: RestService;
@@ -81,6 +88,26 @@ export default class Replicant {
         this.documents = new DocumentModel(this.channelManager);
         this.topicModel = new TopicModel(this.channelManager, this.leuteModel);
         this.notifications = new Notifications(this.channelManager);
+        this.journalModel = new JournalModel([
+            {
+                event: this.leuteModel.onUpdated,
+                retrieveFn: (queryOptions?: QueryOptions) =>
+                    this.leuteModel.retrieveStatusesForJournal(queryOptions),
+                eventType: personStatusJournalType
+            },
+            {
+                event: this.leuteModel.onUpdated,
+                retrieveFn: (queryOptions?: QueryOptions) =>
+                    this.leuteModel.retrievePersonImagesForJournal(queryOptions),
+                eventType: personImageJournalType
+            },
+            {
+                event: this.questionnaires.onUpdated,
+                retrieveFn: (queryOptions?: QueryOptions) =>
+                    this.questionnaires.responsesIterator(queryOptions),
+                eventType: questionnaireJournalType
+            }
+        ]);
 
         if (this.config.useFiler) {
             this.filer = new Filer(
@@ -91,6 +118,7 @@ export default class Replicant {
                     notifications: this.notifications,
                     topicModel: this.topicModel,
                     iomManager: this.iomManager,
+                    journalModel: this.journalModel,
                     questionnaireModel: this.questionnaires
                 },
                 this.config.filerConfig
@@ -132,6 +160,7 @@ export default class Replicant {
         await this.documents.init();
         await this.topicModel.init();
         await this.connections.init();
+        await this.journalModel.init();
 
         if (this.filer) {
             await this.filer.init();
@@ -162,7 +191,8 @@ export default class Replicant {
             this.leuteModel,
             this.accessRightsManager,
             this.filer,
-            this.restService
+            this.restService,
+            this.journalModel
         ]) {
             try {
                 if (component) {
