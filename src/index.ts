@@ -9,12 +9,29 @@ import {deleteCommand} from './commands/delete';
 import {initCommand} from './commands/init';
 import {startCommand} from './commands/start';
 import {writeDefaultConfigCommand} from './commands/write-default-config';
+import v8 from 'v8';
+import {clearInterval} from 'timers';
 
 async function main(): Promise<void> {
     process.on('uncaughtException', (err, origin) => {
         console.log(`Uncaught ${err.name}, Origin: ${origin}`);
         console.error(err.message);
         console.error(err.stack);
+    });
+
+    const iHandle = setInterval(() => {
+        const space = v8.getHeapSpaceStatistics();
+        let output = 'V8 heap usage:';
+
+        for (let i = 0; i < 8; ++i) {
+            output += ` ${String(Math.floor(space[i].space_used_size / 1000000)).padStart(4, ' ')}`;
+        }
+
+        console.log(output);
+    }, 5000);
+
+    process.on('SIGINT', () => {
+        clearInterval(iHandle);
     });
 
     await program
