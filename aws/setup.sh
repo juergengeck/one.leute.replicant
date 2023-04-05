@@ -22,4 +22,4 @@ cp $GLUE_DIR/configs/glue.json $GLUE_DIR/config.json
 
 # Start the service
 sudo systemctl start $LEUTE_SERVICE
-sudo systemctl start $GLUE_SERVICE
+# sudo systemctl start $GLUE_SERVICE
