@@ -109,6 +109,11 @@ startCommand
             const replicantConfig = checkReplicantConfig(config);
 
             assignConfigOption(replicantConfig, 'commServerUrl', options.commServerUrl);
+            assignConfigOption(
+                replicantConfig,
+                'connectionsConfig.commServerUrl',
+                options.commServerUrl
+            );
             assignConfigOption(replicantConfig, 'useFiler', options.filer);
             assignConfigOption(replicantConfig, 'filerConfig.pairingUrl', options.pairingUrl);
             assignConfigOption(replicantConfig, 'filerConfig.iomMode', options.pairingIomMode);
