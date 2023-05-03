@@ -1,4 +1,4 @@
-import type {ConnectionInfo} from "@refinio/one.models/lib/misc/ConnectionEstablishment/LeuteConnectionsModule";
+import type {ConnectionInfo} from '@refinio/one.models/lib/misc/ConnectionEstablishment/LeuteConnectionsModule';
 import {getObject} from '@refinio/one.core/lib/storage-unversioned-objects';
 import {getAllVersionMapEntries} from '@refinio/one.core/lib/version-map-query';
 import {calculateIdHashOfObj} from '@refinio/one.core/lib/util/object';
@@ -153,6 +153,7 @@ async function retrieveTotalOfChumsErrorWithStatistics(
         await Promise.all(
             chumVersionHashes.map(async (chumHash: SHA256Hash<Chum>) => {
                 const chumObject = await getObject(chumHash);
+
                 // If the chums has statistics, add them to the overallObjectStatistics on the fly
                 // this could be moved to another loop, but it saves time to not explode the object twice
                 if (chumObject.statistics) {
@@ -165,18 +166,14 @@ async function retrieveTotalOfChumsErrorWithStatistics(
                 }
 
                 // Check for how many objects were sent
-                if (chumObject.AtoBObjects) {
-                    totalOfObjectStatistics.AtoB += chumObject.AtoBObjects.length;
-                }
-                if (chumObject.BtoAObjects) {
-                    totalOfObjectStatistics.BtoA += chumObject.BtoAObjects.length;
-                }
-                if (chumObject.AtoBOther) {
-                    totalOfObjectStatistics.AtoB += chumObject.AtoBObjects.length;
-                }
-                if (chumObject.BtoAOther) {
-                    totalOfObjectStatistics.BtoA += chumObject.BtoAObjects.length;
-                }
+                totalOfObjectStatistics.AtoB += chumObject.AtoBObjects.length;
+                totalOfObjectStatistics.AtoB += chumObject.AtoBIdObjects.length;
+                totalOfObjectStatistics.AtoB += chumObject.AtoBBlob.length;
+                totalOfObjectStatistics.AtoB += chumObject.AtoBClob.length;
+                totalOfObjectStatistics.BtoA += chumObject.BtoAObjects.length;
+                totalOfObjectStatistics.BtoA += chumObject.BtoAIdObjects.length;
+                totalOfObjectStatistics.BtoA += chumObject.BtoABlob.length;
+                totalOfObjectStatistics.BtoA += chumObject.BtoAClob.length;
                 return chumObject.errors;
             })
         )
