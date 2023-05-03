@@ -11,6 +11,7 @@ export const DefaultConnectionsModelConfig: ConnectionsModelConfiguration = {
     acceptUnknownInstances: false,
     acceptUnknownPersons: false,
     allowPairing: true,
+    allowDebugRequests: true,
     pairingTokenExpirationDuration: 2147483647,
     establishOutgoingConnections: true
 };
@@ -37,6 +38,7 @@ export function checkConnectionsModelConfig(
         'acceptUnknownInstances',
         'acceptUnknownPersons',
         'allowPairing',
+        'allowDebugRequests',
         'establishOutgoingConnections'
     ]) {
         if (Object.hasOwn(config, param) && typeof config[param] !== 'boolean') {
