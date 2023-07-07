@@ -7,11 +7,15 @@ import {serializeWithType} from '@refinio/one.core/lib/util/promise';
 import {isObject} from '@refinio/one.core/lib/util/type-checks-basic';
 import type {ConnectionsModel} from '@refinio/one.models/lib/models';
 import {getAllEntries} from '@refinio/one.core/lib/reverse-map-query';
-import {sign} from '@refinio/one.models/lib/misc/Signature';
 import type {VersionedObjectResult} from '@refinio/one.core/lib/storage-versioned-objects';
 import {getObjectByIdHash, onVersionedObj} from '@refinio/one.core/lib/storage-versioned-objects';
 import {SET_ACCESS_MODE} from '@refinio/one.core/lib/storage-base-common';
 import {createAccess} from '@refinio/one.core/lib/access';
+import type TrustedKeysManager from '@refinio/one.models/lib/models/Leute/TrustedKeysManager';
+import ProfileModel from '@refinio/one.models/lib/models/Leute/ProfileModel';
+import type {SignKey} from '@refinio/one.models/lib/recipes/Leute/PersonDescriptions';
+import {getObject} from '@refinio/one.core/lib/storage-unversioned-objects';
+import '@refinio/one.models/lib/recipes/Certificates/TrustKeysCertificate';
 
 /**
  * This type defines how access rights for channels are specified
@@ -53,7 +57,9 @@ export default class AccessRightsManager {
         this.leuteModel = leuteModel;
 
         // Register hook for new connections && contacts
-        connectionsModel.pairing.onPairingSuccess(AccessRightsManager.trustPairingKeys.bind(this));
+        connectionsModel.pairing.onPairingSuccess(
+            AccessRightsManager.trustPairingKeys.bind(this, leuteModel.trust)
+        );
         onVersionedObj.addListener(this.shareProfileWithEverybody.bind(this));
     }
 
@@ -123,16 +129,18 @@ export default class AccessRightsManager {
      * Since keys are transported after the established connection via chum, we need to wait
      * for a while until keys are available. => 10 retries each seconds.
      *
+     * @param trust
      * @param _initiatedLocally
-     * @param _localPersonId
+     * @param localPersonId
      * @param _localInstanceId
      * @param remotePersonId
      * @param _remoteInstanceId
      * @param _token
      */
     private static async trustPairingKeys(
+        trust: TrustedKeysManager,
         _initiatedLocally: boolean,
-        _localPersonId: SHA256IdHash<Person>,
+        localPersonId: SHA256IdHash<Person>,
         _localInstanceId: SHA256IdHash<Instance>,
         remotePersonId: SHA256IdHash<Person>,
         _remoteInstanceId: SHA256IdHash<Instance>,
@@ -142,9 +150,28 @@ export default class AccessRightsManager {
             const keys = await getAllEntries(remotePersonId, 'Keys');
 
             if (keys.length > 0) {
+                const key = await getObject(keys[0]);
+
+                const signKey: SignKey = {
+                    $type$: 'SignKey',
+                    key: key.publicSignKey
+                };
+
+                const profile = await ProfileModel.constructWithNewProfile(
+                    remotePersonId,
+                    localPersonId,
+                    'default',
+                    [],
+                    [signKey]
+                );
+
+                if (profile.loadedVersion === undefined) {
+                    throw new Error('Profile model has no hash for profile with sign key');
+                }
+
+                await trust.certify('TrustKeysCertificate', {profile: profile.loadedVersion});
+                await trust.refreshCaches(); // Just a hack until we have a better way of refresh
                 console.log('Key signing succeeded', remotePersonId);
-                await sign(keys[0]);
-                return;
             }
         } catch (e) {
             console.error(e);

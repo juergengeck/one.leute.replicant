@@ -30,6 +30,9 @@ import type {ReplicantConfig} from './ReplicantConfig';
 import {DefaultReplicantConfig} from './ReplicantConfig';
 import RestService from './rest/RestService';
 import type {QueryOptions} from '@refinio/one.models/lib/models/ChannelManager';
+import '@refinio/one.models/lib/recipes/Certificates/RightToDeclareTrustedKeysForEverybodyCertificate';
+import type {SHA256IdHash} from "@refinio/one.core/lib/util/type-checks";
+import type {Person} from "@refinio/one.core/lib/recipes";
 
 export const questionnaireJournalType = 'QuestionnaireResponses';
 export const personStatusJournalType = 'PersonStatus';
@@ -128,6 +131,18 @@ export default class Replicant {
         if (this.config.useRestService) {
             this.restService = new RestService(this.connections, this.config.restServiceConfig);
         }
+
+        this.leuteModel.afterMainIdSwitch((oldIdentity: SHA256IdHash<Person>, newIdentity: SHA256IdHash<Person>) => {
+            this.leuteModel.trust
+                .certify(
+                    'RightToDeclareTrustedKeysForEverybodyCertificate',
+                    {
+                        beneficiary: oldIdentity
+                    },
+                    newIdentity
+                )
+                .catch(console.error);
+        });
     }
 
     /**
@@ -143,6 +158,13 @@ export default class Replicant {
         await initOneCoreInstance(secret, this.config.directory);
 
         await this.leuteModel.init();
+
+        // Give the main identity the ability to define trusted keys
+        const myMainId = await this.leuteModel.myMainIdentity();
+        await this.leuteModel.trust.certify('RightToDeclareTrustedKeysForEverybodyCertificate', {
+            beneficiary: myMainId
+        });
+
         await this.iomManager.init();
         await this.channelManager.init();
         await this.consentFile.init(this.channelManager);
