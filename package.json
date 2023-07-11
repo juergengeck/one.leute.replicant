@@ -29,7 +29,7 @@
     },
     "dependencies": {
         "@commander-js/extra-typings": "^10.0.3",
-        "@refinio/one.core": "^0.4.15",
+        "@refinio/one.core": "github:refinio/one.core#sdebug_eh",
         "@refinio/one.models": "github:refinio/one.models#debug_eh",
         "commander": "^10.0.0",
         "date-fns": "^2.29.3",
