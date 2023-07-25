@@ -6,8 +6,8 @@
     "useRestService": true,
     "restServiceConfig": {
         "apiUrlPrefix": "/api/v1",
-        "restPort": 9008,
-        "hostName": "replicant.leute.dev.refinio.one",
+        "restPort": 9009,
+        "hostName": "replicant.digionko.dev.refinio.one",
         "restPassword": ""
     },
     "connectionsConfig": {
