@@ -8,7 +8,7 @@
         "apiUrlPrefix": "/api/v1",
         "restPort": 9009,
         "hostName": "replicant.digionko.dev.refinio.one",
-        "restPassword": ""
+        "restPassword": "grxlmpf"
     },
     "connectionsConfig": {
         "commServerUrl": "wss://comm10.dev.refinio.one",
