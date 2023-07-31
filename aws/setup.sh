@@ -13,7 +13,7 @@ DIGIONKO_DIR=one.digionko.replicant
 # Stop the service
 sudo systemctl stop $LEUTE_SERVICE
 sudo systemctl stop $GLUE_SERVICE
-# sudo systemctl stop $DIGIONKO_SERVICE
+sudo systemctl stop $DIGIONKO_SERVICE
 
 # Update the files
 cd $HOME
@@ -30,4 +30,4 @@ cp $DIGIONKO_DIR/configs/digionko.json $DIGIONKO_DIR/config.json
 # Start the service
 sudo systemctl start $LEUTE_SERVICE
 sudo systemctl start $GLUE_SERVICE
-# sudo systemctl start $DIGIONKO_SERVICE
+sudo systemctl start $DIGIONKO_SERVICE
