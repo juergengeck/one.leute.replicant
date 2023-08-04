@@ -33,6 +33,9 @@ import type {QueryOptions} from '@refinio/one.models/lib/models/ChannelManager';
 import '@refinio/one.models/lib/recipes/Certificates/RightToDeclareTrustedKeysForEverybodyCertificate';
 import type {SHA256IdHash} from '@refinio/one.core/lib/util/type-checks';
 import type {Person} from '@refinio/one.core/lib/recipes';
+import type {AnyObjectResult} from '@refinio/one.models/lib/misc/ObjectEventDispatcher';
+import {objectEvents} from '@refinio/one.models/lib/misc/ObjectEventDispatcher';
+import {initLeuteLog, shutdownLeuteLog} from './misc/LeuteLog';
 
 export const questionnaireJournalType = 'QuestionnaireResponses';
 export const personStatusJournalType = 'PersonStatus';
@@ -159,6 +162,21 @@ export default class Replicant {
     async start(secret: string): Promise<void> {
         await initOneCoreInstance(secret, this.config.directory);
 
+        objectEvents.determinePriorityOverride = (result: AnyObjectResult) => {
+            if (result.obj.$type$ === 'Person') {
+                return 11;
+            }
+
+            if (result.obj.$type$ === 'Profile') {
+                return 10;
+            }
+
+            return 0;
+        };
+
+        await objectEvents.init();
+        initLeuteLog();
+
         await this.leuteModel.init();
 
         // Give the main identity the ability to define trusted keys
@@ -227,6 +245,9 @@ export default class Replicant {
                 console.error(e);
             }
         }
+
+        shutdownLeuteLog();
+        await objectEvents.shutdown();
 
         shutdownOneCoreInstance();
     }
