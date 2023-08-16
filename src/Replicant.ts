@@ -125,7 +125,8 @@ export default class Replicant {
                     topicModel: this.topicModel,
                     iomManager: this.iomManager,
                     journalModel: this.journalModel,
-                    questionnaireModel: this.questionnaires
+                    questionnaireModel: this.questionnaires,
+                    consentModel: this.consentFile
                 },
                 this.config.filerConfig
             );

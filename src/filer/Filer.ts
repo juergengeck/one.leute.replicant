@@ -2,6 +2,8 @@ import {COLOR} from '@refinio/one.core/lib/logger';
 import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem';
 import type {ConnectionsModel, JournalModel, QuestionnaireModel} from '@refinio/one.models/lib/models';
 import type {ChannelManager, LeuteModel, TopicModel} from '@refinio/one.models/lib/models';
+//consent model added for digionko
+import type {ConsentModel} from '@refinio/one.models/lib/models';
 import type IoMManager from '@refinio/one.models/lib/models/IoM/IoMManager';
 import type Notifications from '@refinio/one.models/lib/models/Notifications';
 
@@ -33,6 +35,7 @@ export interface FilerModels {
     iomManager: IoMManager;
     journalModel: JournalModel;
     questionnaireModel: QuestionnaireModel;
+    consentModel: ConsentModel;
 }
 
 /**
