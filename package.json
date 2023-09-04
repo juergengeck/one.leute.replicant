@@ -31,8 +31,8 @@
     },
     "dependencies": {
         "@commander-js/extra-typings": "^11.0.0",
-        "@refinio/one.core": "^0.4.23",
-        "@refinio/one.models": "github:refinio/one.models#13.3.0",
+        "@refinio/one.core": "^0.4.25",
+        "@refinio/one.models": "github:refinio/one.models",
         "commander": "^11.0.0",
         "date-fns": "^2.29.3",
         "express": "^4.18.1",
