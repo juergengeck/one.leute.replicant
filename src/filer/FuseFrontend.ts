@@ -4,7 +4,7 @@ import fs from 'fs';
 import FuseApiToIFileSystemAdapter from './FuseApiToIFileSystemAdapter.js';
 import {splitRoutePath} from '../misc/fuseHelper.js';
 
-import Fuse from 'fuse-native';
+import FuseNative, {Fuse} from 'fuse-native';
 
 import {isFunction} from '@refinio/one.core/lib/util/type-checks-basic.js';
 
@@ -49,7 +49,7 @@ export class FuseFrontend {
         // this type (which needs type assertion workarounds down in "if (logCalls)").
 
         // Create map of file system handlers for fuse instance
-        const fuseHandlers: Required<Fuse.OPERATIONS> = {
+        const fuseHandlers: Required<FuseNative.OPERATIONS> = {
             init: fuseFileSystemAdapter.fuseInit.bind(this),
             error: fuseFileSystemAdapter.fuseError.bind(this),
             access: fuseFileSystemAdapter.fuseAccess.bind(fuseFileSystemAdapter),
@@ -132,7 +132,7 @@ export class FuseFrontend {
 
     public static async isFuseNativeConfigured(): Promise<boolean> {
         return new Promise((resolve, reject) => {
-            Fuse.isConfigured((err, isConfigured) => {
+            FuseNative.Fuse.isConfigured((err, isConfigured) => {
                 if (err !== null) {
                     reject(err);
                 }
