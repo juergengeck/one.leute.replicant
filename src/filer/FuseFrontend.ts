@@ -1,12 +1,11 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem.js';
 import fs from 'fs';
+import Fuse from 'fuse-native';
+
+import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem.js';
+import {isFunction} from '@refinio/one.core/lib/util/type-checks-basic.js';
+
 import FuseApiToIFileSystemAdapter from './FuseApiToIFileSystemAdapter.js';
 import {splitRoutePath} from '../misc/fuseHelper.js';
-
-import FuseNative, {Fuse} from 'fuse-native';
-
-import {isFunction} from '@refinio/one.core/lib/util/type-checks-basic.js';
 
 /**
  *  This is a fuse frontend.
@@ -49,7 +48,7 @@ export class FuseFrontend {
         // this type (which needs type assertion workarounds down in "if (logCalls)").
 
         // Create map of file system handlers for fuse instance
-        const fuseHandlers: Required<FuseNative.OPERATIONS> = {
+        const fuseHandlers: Required<Fuse.OPERATIONS> = {
             init: fuseFileSystemAdapter.fuseInit.bind(this),
             error: fuseFileSystemAdapter.fuseError.bind(this),
             access: fuseFileSystemAdapter.fuseAccess.bind(fuseFileSystemAdapter),
@@ -132,7 +131,7 @@ export class FuseFrontend {
 
     public static async isFuseNativeConfigured(): Promise<boolean> {
         return new Promise((resolve, reject) => {
-            FuseNative.Fuse.isConfigured((err, isConfigured) => {
+            Fuse.isConfigured((err, isConfigured) => {
                 if (err !== null) {
                     reject(err);
                 }
