@@ -8,6 +8,8 @@ import {clearInterval} from 'timers';
 
 import {program} from '@commander-js/extra-typings';
 
+import '@refinio/one.core/lib/system/load-nodejs.js';
+
 import {configureCommand} from './commands/configure.js';
 import {deleteCommand} from './commands/delete.js';
 import {initCommand} from './commands/init.js';
