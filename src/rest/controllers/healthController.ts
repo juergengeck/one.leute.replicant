@@ -5,7 +5,7 @@ import {createMessageBus} from '@refinio/one.core/lib/message-bus.js';
 import type ConnectionsModel from '@refinio/one.models/lib/models/ConnectionsModel.js';
 
 import {
-    ExtractedChumInformation,
+    type ExtractedChumInformation,
     retrieveChumInformation,
     retrieveConnectionsNumber
 } from '../utils/healthUtils.js';
@@ -55,7 +55,7 @@ export class HealthController {
     }
 
     // Returns some server statistics like ongoing connections, update etc. see HealthResponse
-    async getHealth(req: Request, res: Response) {
+    async getHealth(_req: Request, res: Response) {
         try {
             const extractedChumInfo = await retrieveChumInformation(
                 this.connectionsModel.connectionsInfo()
