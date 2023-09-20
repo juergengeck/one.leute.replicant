@@ -1,4 +1,6 @@
 import fs from 'fs';
+
+import type {OPERATIONS} from 'fuse-native';
 import Fuse from 'fuse-native';
 
 import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem.js';
@@ -48,7 +50,7 @@ export class FuseFrontend {
         // this type (which needs type assertion workarounds down in "if (logCalls)").
 
         // Create map of file system handlers for fuse instance
-        const fuseHandlers: Required<Fuse.OPERATIONS> = {
+        const fuseHandlers: Required<OPERATIONS> = {
             init: fuseFileSystemAdapter.fuseInit.bind(this),
             error: fuseFileSystemAdapter.fuseError.bind(this),
             access: fuseFileSystemAdapter.fuseAccess.bind(fuseFileSystemAdapter),
