@@ -1,4 +1,4 @@
-import {isObject} from '@refinio/one.core/lib/util/type-checks-basic';
+import {isObject} from '@refinio/one.core/lib/util/type-checks-basic.js';
 
 export interface FilerConfig {
     readonly mountPoint: string;

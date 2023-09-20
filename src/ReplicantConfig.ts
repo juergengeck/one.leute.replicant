@@ -1,8 +1,8 @@
-import {isObject} from '@refinio/one.core/lib/util/type-checks-basic';
-import type {ConnectionsModelConfiguration} from '@refinio/one.models/lib/models/ConnectionsModel';
-import type {FilerConfig} from './filer/FilerConfig';
-import {checkFilerConfig, DefaultFilerConfig} from './filer/FilerConfig';
-import {checkConnectionsModelConfig, DefaultConnectionsModelConfig} from './misc/ConnectionsModelConfig';
+import {isObject} from '@refinio/one.core/lib/util/type-checks-basic.js';
+import type {ConnectionsModelConfiguration} from '@refinio/one.models/lib/models/ConnectionsModel.js';
+import type {FilerConfig} from './filer/FilerConfig.js';
+import {checkFilerConfig, DefaultFilerConfig} from './filer/FilerConfig.js';
+import {checkConnectionsModelConfig, DefaultConnectionsModelConfig} from './misc/ConnectionsModelConfig.js';
 import type {RestServiceConfig} from "./rest/RestServiceConfig";
 import {checkRestServiceConfig, DefaultRestServiceConfig} from "./rest/RestServiceConfig";
 

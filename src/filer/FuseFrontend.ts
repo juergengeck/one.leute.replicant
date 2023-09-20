@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
-import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem';
+import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem.js';
 import fs from 'fs';
-import FuseApiToIFileSystemAdapter from './FuseApiToIFileSystemAdapter';
-import {splitRoutePath} from '../misc/fuseHelper';
+import FuseApiToIFileSystemAdapter from './FuseApiToIFileSystemAdapter.js';
+import {splitRoutePath} from '../misc/fuseHelper.js';
 
 import Fuse from 'fuse-native';
 
-import {isFunction} from '@refinio/one.core/lib/util/type-checks-basic';
+import {isFunction} from '@refinio/one.core/lib/util/type-checks-basic.js';
 
 /**
  *  This is a fuse frontend.

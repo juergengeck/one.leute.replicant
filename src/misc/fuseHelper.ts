@@ -8,7 +8,7 @@
 import {
     FS_ERRORS,
     FS_INTERNAL_ERROR_CODE
-} from '@refinio/one.models/lib/fileSystems/FileSystemErrors';
+} from '@refinio/one.models/lib/fileSystems/FileSystemErrors.js';
 
 export function splitRoutePath(routePath: string): {
     prefix: string;

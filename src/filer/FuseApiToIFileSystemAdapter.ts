@@ -11,12 +11,12 @@ import os from 'os';
 
 import Fuse from 'fuse-native';
 
-import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem';
-import {OEvent} from '@refinio/one.models/lib/misc/OEvent';
-import {isFunction} from '@refinio/one.core/lib/util/type-checks-basic';
+import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem.js';
+import {OEvent} from '@refinio/one.models/lib/misc/OEvent.js';
+import {isFunction} from '@refinio/one.core/lib/util/type-checks-basic.js';
 
-import {handleError} from '../misc/fuseHelper';
-import FuseTemporaryFilesManager from './FuseTemporaryFilesManager';
+import {handleError} from '../misc/fuseHelper.js';
+import FuseTemporaryFilesManager from './FuseTemporaryFilesManager.js';
 
 let fuseFd = 10;
 

@@ -1,9 +1,9 @@
-import type {ConnectionInfo} from '@refinio/one.models/lib/misc/ConnectionEstablishment/LeuteConnectionsModule';
-import {getObject} from '@refinio/one.core/lib/storage-unversioned-objects';
-import {getAllVersionMapEntries} from '@refinio/one.core/lib/version-map-query';
-import {calculateIdHashOfObj} from '@refinio/one.core/lib/util/object';
-import type {Chum, Instance, Person, WebsocketStatistics} from '@refinio/one.core/lib/recipes';
-import type {SHA256Hash, SHA256IdHash} from '@refinio/one.core/lib/util/type-checks';
+import type {ConnectionInfo} from '@refinio/one.models/lib/misc/ConnectionEstablishment/LeuteConnectionsModule.js';
+import {getObject} from '@refinio/one.core/lib/storage-unversioned-objects.js';
+import {getAllVersionMapEntries} from '@refinio/one.core/lib/version-map-query.js';
+import {calculateIdHashOfObj} from '@refinio/one.core/lib/util/object.js';
+import type {Chum, Instance, Person, WebsocketStatistics} from '@refinio/one.core/lib/recipes.js';
+import type {SHA256Hash, SHA256IdHash} from '@refinio/one.core/lib/util/type-checks.js';
 
 export type ConnectionGeneralInformation = {active: 0; inactive: 0};
 

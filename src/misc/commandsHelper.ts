@@ -1,5 +1,5 @@
-import {checkReplicantConfig, DefaultReplicantConfig} from '../ReplicantConfig';
-import {readJsonFileOrEmpty} from './configHelper';
+import {checkReplicantConfig, DefaultReplicantConfig} from '../ReplicantConfig.js';
+import {readJsonFileOrEmpty} from './configHelper.js';
 
 export const DefaultConfigLocation = 'config.json';
 

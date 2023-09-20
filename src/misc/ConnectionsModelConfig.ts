@@ -2,8 +2,8 @@
  * This stuff should probably be moved to one.models.
  */
 
-import {isObject} from '@refinio/one.core/lib/util/type-checks-basic';
-import type {ConnectionsModelConfiguration} from '@refinio/one.models/lib/models/ConnectionsModel';
+import {isObject} from '@refinio/one.core/lib/util/type-checks-basic.js';
+import type {ConnectionsModelConfiguration} from '@refinio/one.models/lib/models/ConnectionsModel.js';
 
 export const DefaultConnectionsModelConfig: ConnectionsModelConfiguration = {
     commServerUrl: 'wss://comm10.dev.refinio.one',

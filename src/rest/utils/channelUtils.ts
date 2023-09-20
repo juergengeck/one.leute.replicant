@@ -1,19 +1,21 @@
-import {getObject} from '@refinio/one.core/lib/storage-unversioned-objects';
-import {getAllVersionMapEntries} from '@refinio/one.core/lib/version-map-query';
+import {getObject} from '@refinio/one.core/lib/storage-unversioned-objects.js';
+import type {OneObjectTypes, Person} from '@refinio/one.core/lib/recipes.js';
+import type {SHA256Hash, SHA256IdHash} from '@refinio/one.core/lib/util/type-checks.js';
+import {calculateIdHashOfObj} from '@refinio/one.core/lib/util/object.js';
+import {getNthVersionMapHash} from '@refinio/one.core/lib/version-map-query.js';
+import {createMessageBus} from '@refinio/one.core/lib/message-bus.js';
+import {getAllVersionMapEntries} from '@refinio/one.core/lib/version-map-query.js';
+
 import type {
     ChannelEntry,
     ChannelInfo,
     ChannelRegistryEntry
-} from '@refinio/one.models/lib/recipes/ChannelRecipes';
-import type {OneObjectTypes, Person} from '@refinio/one.core/lib/recipes';
-import type {SHA256Hash, SHA256IdHash} from '@refinio/one.core/lib/util/type-checks';
-import {calculateIdHashOfObj} from '@refinio/one.core/lib/util/object';
-import {getNthVersionMapHash} from '@refinio/one.core/lib/version-map-query';
-import {ChannelManager} from '@refinio/one.models/lib/models';
-import type {OEvent} from '@refinio/one.models/lib/misc/OEvent';
-import {createError} from '../errors';
-import type {DocumentController, RestDocumentInfoResponse} from '../controllers/documentController';
-import {createMessageBus} from '@refinio/one.core/lib/message-bus';
+} from '@refinio/one.models/lib/recipes/ChannelRecipes.js';
+import ChannelManager from '@refinio/one.models/lib/models/ChannelManager.js';
+import type {OEvent} from '@refinio/one.models/lib/misc/OEvent.js';
+
+import type {DocumentController, RestDocumentInfoResponse} from '../controllers/documentController.js';
+import {createError} from '../errors.js';
 
 export const MessageBus = createMessageBus('ChannelUtils');
 

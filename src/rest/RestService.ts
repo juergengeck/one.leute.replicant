@@ -1,15 +1,17 @@
-import express from 'express';
-import {DocumentController} from './controllers/documentController';
-import {AuthController} from './controllers/authController';
-import {ChannelController} from './controllers/channelController';
-import {HealthController} from './controllers/healthController';
 import type * as http from 'http';
-import type {ConnectionsModel} from '@refinio/one.models/lib/models';
-import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers';
-import type {RestServiceConfig} from './RestServiceConfig';
-import {fillMissingWithDefaults} from '../misc/configHelper';
-import {DefaultRestServiceConfig} from './RestServiceConfig';
-import {COLOR} from '@refinio/one.core/lib/logger';
+import express from 'express';
+
+import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers.js';
+import {COLOR} from '@refinio/one.core/lib/logger.js';
+import type ConnectionsModel from '@refinio/one.models/lib/models/ConnectionsModel.js';
+
+import {DocumentController} from './controllers/documentController.js';
+import {AuthController} from './controllers/authController.js';
+import {ChannelController} from './controllers/channelController.js';
+import {HealthController} from './controllers/healthController.js';
+import type {RestServiceConfig} from './RestServiceConfig.js';
+import {fillMissingWithDefaults} from '../misc/configHelper.js';
+import {DefaultRestServiceConfig} from './RestServiceConfig.js';
 
 export default class RestService {
     private readonly config: RestServiceConfig;
@@ -64,13 +66,11 @@ export default class RestService {
      * @returns {Promise<void>}
      */
     async shutdown(): Promise<void> {
-        if (this.server === undefined) {
-            return;
+        if (this.server !== undefined) {
+            // close will only call the error event if the server wasn't open when closed
+            // which is checked by the above if.
+            // If server close doesn't finish this means to some connections weren't closed.
+            this.server.close();
         }
-
-        // close will only call the error event if the server wasn't open when closed
-        // which is checked by the above if.
-        // If server close doesn't finish this means to some connections weren't closed.
-        await this.server.close();
     }
 }

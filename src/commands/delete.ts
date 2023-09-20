@@ -1,8 +1,10 @@
 import {Command} from '@commander-js/extra-typings';
-import {COLOR} from '@refinio/one.core/lib/logger';
-import Replicant from '../Replicant';
-import {DefaultConfigLocation, getStorageDirectoryFromConfig} from '../misc/commandsHelper';
-import {DefaultReplicantConfig} from '../ReplicantConfig';
+
+import {COLOR} from '@refinio/one.core/lib/logger.js';
+
+import Replicant from '../Replicant.js';
+import {DefaultConfigLocation, getStorageDirectoryFromConfig} from '../misc/commandsHelper.js';
+import {DefaultReplicantConfig} from '../ReplicantConfig.js';
 
 export const deleteCommand = new Command('delete');
 

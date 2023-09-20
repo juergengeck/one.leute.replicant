@@ -1,18 +1,20 @@
 import {Command} from '@commander-js/extra-typings';
-import {COLOR} from '@refinio/one.core/lib/logger';
-import {generateNewIdentity} from '@refinio/one.models/lib/misc/IdentityExchange';
-import type {IdentityWithSecrets} from '@refinio/one.models/lib/misc/IdentityExchange';
+
+import {COLOR} from '@refinio/one.core/lib/logger.js';
+import {generateNewIdentity} from '@refinio/one.models/lib/misc/IdentityExchange.js';
+import type {IdentityWithSecrets} from '@refinio/one.models/lib/misc/IdentityExchange.js';
 import {
     readIdentityWithSecretsFile,
     readOrCreateIdentityWithSecretsFile
-} from '@refinio/one.models/lib/misc/IdentityExchange-fs';
-import Replicant from '../Replicant';
-import {DefaultConfigLocation} from '../misc/commandsHelper';
-import {checkReplicantConfig, DefaultReplicantConfig} from '../ReplicantConfig';
+} from '@refinio/one.models/lib/misc/IdentityExchange-fs.js';
+
+import Replicant from '../Replicant.js';
+import {DefaultConfigLocation} from '../misc/commandsHelper.js';
+import {checkReplicantConfig, DefaultReplicantConfig} from '../ReplicantConfig.js';
 import {
     fillMissingWithDefaults,
     readJsonFileOrEmpty
-} from '../misc/configHelper';
+} from '../misc/configHelper.js';
 
 export const initCommand = new Command('init');
 

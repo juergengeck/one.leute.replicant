@@ -1,41 +1,42 @@
-import {getIdObject} from '@refinio/one.core/lib/storage-versioned-objects';
-import {isFunction} from '@refinio/one.core/lib/util/type-checks-basic';
-import type {IdentityWithSecrets} from '@refinio/one.models/lib/misc/IdentityExchange';
-import {
-    ChannelManager,
-    ConnectionsModel,
-    ConsentModel,
-    DocumentModel,
-    JournalModel,
-    LeuteModel,
-    QuestionnaireModel,
-    TopicModel
-} from '@refinio/one.models/lib/models';
-import IoMManager from '@refinio/one.models/lib/models/IoM/IoMManager';
-import GroupModel from '@refinio/one.models/lib/models/Leute/GroupModel';
-import Notifications from '@refinio/one.models/lib/models/Notifications';
 import {existsSync, readdirSync} from 'fs';
 import {rimraf} from 'rimraf';
-import {Filer} from './filer/Filer';
-import {fillMissingWithDefaults} from './misc/configHelper';
-import {DefaultConnectionsModelConfig} from './misc/ConnectionsModelConfig';
+
+import type {SHA256IdHash} from '@refinio/one.core/lib/util/type-checks.js';
+import type {Person} from '@refinio/one.core/lib/recipes.js';
+import {getIdObject} from '@refinio/one.core/lib/storage-versioned-objects.js';
+import {isFunction} from '@refinio/one.core/lib/util/type-checks-basic.js';
+
+import '@refinio/one.models/lib/recipes/Certificates/RightToDeclareTrustedKeysForEverybodyCertificate.js';
+import type {IdentityWithSecrets} from '@refinio/one.models/lib/misc/IdentityExchange.js';
+import ChannelManager from '@refinio/one.models/lib/models/ChannelManager.js';
+import ConnectionsModel from '@refinio/one.models/lib/models/ConnectionsModel.js';
+import ConsentModel from '@refinio/one.models/lib/models/ConsentModel.js';
+import DocumentModel from '@refinio/one.models/lib/models/DocumentModel.js';
+import JournalModel from '@refinio/one.models/lib/models/JournalModel.js';
+import LeuteModel from '@refinio/one.models/lib/models/Leute/LeuteModel.js';
+import QuestionnaireModel from '@refinio/one.models/lib/models/QuestionnaireModel.js';
+import TopicModel from '@refinio/one.models/lib/models/Chat/TopicModel.js';
+import IoMManager from '@refinio/one.models/lib/models/IoM/IoMManager.js';
+import GroupModel from '@refinio/one.models/lib/models/Leute/GroupModel.js';
+import Notifications from '@refinio/one.models/lib/models/Notifications.js';
+import type {QueryOptions} from '@refinio/one.models/lib/models/ChannelManager.js';
+import type {AnyObjectResult} from '@refinio/one.models/lib/misc/ObjectEventDispatcher.js';
+import {objectEvents} from '@refinio/one.models/lib/misc/ObjectEventDispatcher.js';
+
+import {Filer} from './filer/Filer.js';
+import {fillMissingWithDefaults} from './misc/configHelper.js';
+import {DefaultConnectionsModelConfig} from './misc/ConnectionsModelConfig.js';
 import {
     initOneCoreInstance,
     oneCoreInstanceExists,
     oneCoreInstanceInformation,
     shutdownOneCoreInstance
-} from './misc/OneCoreInit';
-import AccessRightsManager from './AccessRightsManager';
-import type {ReplicantConfig} from './ReplicantConfig';
-import {DefaultReplicantConfig} from './ReplicantConfig';
-import RestService from './rest/RestService';
-import type {QueryOptions} from '@refinio/one.models/lib/models/ChannelManager';
-import '@refinio/one.models/lib/recipes/Certificates/RightToDeclareTrustedKeysForEverybodyCertificate';
-import type {SHA256IdHash} from '@refinio/one.core/lib/util/type-checks';
-import type {Person} from '@refinio/one.core/lib/recipes';
-import type {AnyObjectResult} from '@refinio/one.models/lib/misc/ObjectEventDispatcher';
-import {objectEvents} from '@refinio/one.models/lib/misc/ObjectEventDispatcher';
-import {initLeuteLog, shutdownLeuteLog} from './misc/LeuteLog';
+} from './misc/OneCoreInit.js';
+import AccessRightsManager from './AccessRightsManager.js';
+import type {ReplicantConfig} from './ReplicantConfig.js';
+import {DefaultReplicantConfig} from './ReplicantConfig.js';
+import RestService from './rest/RestService.js';
+import {initLeuteLog, shutdownLeuteLog} from './misc/LeuteLog.js';
 
 export const questionnaireJournalType = 'QuestionnaireResponses';
 export const personStatusJournalType = 'PersonStatus';

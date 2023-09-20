@@ -1,13 +1,15 @@
+import {intervalToDuration} from 'date-fns';
 import type {Express, Request, Response} from 'express';
+
+import {createMessageBus} from '@refinio/one.core/lib/message-bus.js';
+import type ConnectionsModel from '@refinio/one.models/lib/models/ConnectionsModel.js';
+
 import {
     ExtractedChumInformation,
     retrieveChumInformation,
     retrieveConnectionsNumber
-} from '../utils/healthUtils';
-import {createError} from '../errors';
-import type {ConnectionsModel} from '@refinio/one.models/lib/models';
-import {createMessageBus} from '@refinio/one.core/lib/message-bus';
-import {intervalToDuration} from 'date-fns';
+} from '../utils/healthUtils.js';
+import {createError} from '../errors.js';
 
 export const MessageBus = createMessageBus('HealthController');
 

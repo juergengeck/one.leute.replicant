@@ -1,13 +1,13 @@
 import type {Express, Request, Response} from 'express';
 import {join} from 'path';
-import {getInstanceIdHash} from '@refinio/one.core/lib/instance';
+import {getInstanceIdHash} from '@refinio/one.core/lib/instance.js';
 import {existsSync} from 'fs';
-import {createError} from '../errors';
-import type {DocumentInfo_1_1_0} from '@refinio/one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0';
-import {AcceptedMimeType} from '@refinio/one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0';
-import type {DocumentInfo} from '@refinio/one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_0_0';
-import type {SHA256Hash} from '@refinio/one.core/lib/util/type-checks';
-import type {BLOB} from '@refinio/one.core/lib/recipes';
+import {createError} from '../errors.js';
+import type {DocumentInfo_1_1_0} from '@refinio/one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0.js';
+import {AcceptedMimeType} from '@refinio/one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0.js';
+import type {DocumentInfo} from '@refinio/one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_0_0.js';
+import type {SHA256Hash} from '@refinio/one.core/lib/util/type-checks.js';
+import type {BLOB} from '@refinio/one.core/lib/recipes.js';
 
 export type RestDocumentInfoResponse = {
     $type$: 'DocumentInfo_1_1_0';
