@@ -60,7 +60,7 @@ export class Filer {
      * Init the filer by setting up file systems and mounting fuse.
      */
     async init(): Promise<void> {
-        if (isNode) {
+        if (!isNode) {
             throw new Error('Fuse can only be mounted on nodejs');
         }
 
