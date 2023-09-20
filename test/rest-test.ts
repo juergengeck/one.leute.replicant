@@ -2,42 +2,37 @@
 import chai, {expect} from 'chai';
 import chaiHttp from 'chai-http';
 
-// core
-import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers';
-import {closeAndDeleteCurrentInstance, initInstance} from '@refinio/one.core/lib/instance';
-import {readBlobAsArrayBuffer} from '@refinio/one.core/lib/storage-blob';
+import '@refinio/one.core/lib/system/load-nodejs.js';
+import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers.js';
+import {closeAndDeleteCurrentInstance, initInstance} from '@refinio/one.core/lib/instance.js';
+import {readBlobAsArrayBuffer} from '@refinio/one.core/lib/storage-blob.js';
 
-// models
-import RecipesStable from '@refinio/one.models/lib/recipes/recipes-stable';
-import RecipesExperimental from '@refinio/one.models/lib/recipes/recipes-experimental';
-import CertificateRecipes from '@refinio/one.models/lib/recipes/CertificateRecipes';
+import RecipesStable from '@refinio/one.models/lib/recipes/recipes-stable.js';
+import RecipesExperimental from '@refinio/one.models/lib/recipes/recipes-experimental.js';
+import CertificateRecipes from '@refinio/one.models/lib/recipes/Certificates/CertificateRecipes.js';
 import SignatureRecipes, {
     SignatureReverseMaps
-} from '@refinio/one.models/lib/recipes/SignatureRecipes';
-import {
-    ChannelManager,
-    ConnectionsModel,
-    ConsentModel,
-    DocumentModel,
-    LeuteModel
-} from '@refinio/one.models/lib/models';
-import {buildTestFile} from '@refinio/one.models/test/_helpers';
+} from '@refinio/one.models/lib/recipes/SignatureRecipes.js';
+import ChannelManager from '@refinio/one.models/lib/models/ChannelManager.js';
+import ConnectionsModel from '@refinio/one.models/lib/models/ConnectionsModel.js';
+import ConsentModel from '@refinio/one.models/lib/models/ConsentModel.js';
+import DocumentModel from '@refinio/one.models/lib/models/DocumentModel.js';
+import LeuteModel from '@refinio/one.models/lib/models/Leute/LeuteModel.js';
+import {buildTestFile} from '@refinio/one.models/test/_helpers.js';
 import {
     AcceptedMimeType,
-    DocumentInfo_1_1_0
-} from '@refinio/one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0';
-import type {DocumentInfo} from '@refinio/one.models/lib/models/DocumentModel';
-import {storeFileWithBlobDescriptor} from '@refinio/one.models/lib/misc/storeFileWithBlobDescriptor';
-import type {Consent} from '@refinio/one.models/lib/recipes/ConsentRecipes';
-import {storeUnversionedObject} from '@refinio/one.core/lib/storage-unversioned-objects';
-import {sign} from '@refinio/one.models/lib/misc/Signature';
+    type DocumentInfo_1_1_0
+} from '@refinio/one.models/lib/recipes/DocumentRecipes/DocumentRecipes_1_1_0.js';
+import type {DocumentInfo} from '@refinio/one.models/lib/models/DocumentModel.js';
+import {storeFileWithBlobDescriptor} from '@refinio/one.models/lib/misc/storeFileWithBlobDescriptor.js';
+import {storeUnversionedObject} from '@refinio/one.core/lib/storage-unversioned-objects.js';
+import {sign} from '@refinio/one.models/lib/misc/Signature.js';
+import type {Consent} from "@refinio/one.models/lib/models/ConsentModel.js";
 
-// local
-import {startRestService, stopRestService} from '../lib/rest/server';
 
 // REST Server
 const PORT = 9004;
-const HOST_NAME = 'replicant.leute.dev.refinio.one';
+// const HOST_NAME = 'replicant.leute.dev.refinio.one';
 const REST_PASSWORD = 'ForTestPurposesOnly;)';
 let signedAccessToken = '';
 
@@ -103,7 +98,7 @@ describe('Rest test', () => {
         await connections.init();
         await channelManager.init();
         await documentModel.init();
-        await startRestService(connections, PORT, HOST_NAME, REST_PASSWORD, 'test/testDb');
+        // await startRestService(connections, PORT, HOST_NAME, REST_PASSWORD, 'test/testDb');
 
         /*
          Create the tested channels and populate them with data
@@ -119,7 +114,7 @@ describe('Rest test', () => {
     });
 
     after(async () => {
-        await stopRestService();
+        // await stopRestService();
         await channelManager.shutdown().catch(console.error);
         await leute.shutdown().catch(console.error);
         await documentModel.shutdown().catch(console.error);
@@ -270,6 +265,10 @@ describe('Rest test', () => {
             .get(`${DOCUMENT_URL}`)
             .set('Authorization', signedAccessToken);
         expect(resNoHash.status).to.be.equal(500);
+        expect(resNoHash.error).to.not.be.false;
+        if (resNoHash.error === false) {
+            throw new Error('false');
+        }
         expect(JSON.parse(resNoHash.error.text).error.code).to.equal('DC-E2');
 
         // fake blob hash
@@ -317,7 +316,7 @@ async function generateData() {
     const blobDescriptor = await storeFileWithBlobDescriptor(file);
 
     const consent: Consent = {
-        $type$: 'Consent',
+        $type$: 'Consent_1_1_0',
         fileReference: blobDescriptor.hash,
         isoStringDate: new Date().toISOString(),
         status: 'given'
