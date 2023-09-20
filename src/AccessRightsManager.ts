@@ -10,7 +10,7 @@ import {SET_ACCESS_MODE} from '@refinio/one.core/lib/storage-base-common.js';
 import {createAccess} from '@refinio/one.core/lib/access.js';
 import {getObject} from '@refinio/one.core/lib/storage-unversioned-objects.js';
 
-import '@refinio/one.models/lib/recipes/Certificates/TrustKeysCertificate';
+import '@refinio/one.models/lib/recipes/Certificates/TrustKeysCertificate.js';
 import type ChannelManager from '@refinio/one.models/lib/models/ChannelManager.js';
 import type LeuteModel from '@refinio/one.models/lib/models/Leute/LeuteModel.js';
 import type ConnectionsModel from '@refinio/one.models/lib/models/ConnectionsModel.js';
