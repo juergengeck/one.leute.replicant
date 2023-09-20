@@ -17,13 +17,12 @@
  * annotations.
  */
 
-const fs = require('fs');
-const {basename, dirname, join, sep} = require('path');
-const {promisify} = require('util');
-const {execSync} = require('child_process');
+import * as fs from 'fs';
+import {basename, dirname, join, sep} from 'path';
+import {promisify} from 'util';
+import {execSync} from 'child_process';
 
-// @ts-ignore
-const babel = require('@babel/core');
+import babel from '@babel/core';
 
 const PLATFORMS = {
     nodejs: ['commonjs', 'es2015'],
