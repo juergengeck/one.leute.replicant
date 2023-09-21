@@ -1,30 +1,33 @@
-import {COLOR} from '@refinio/one.core/lib/logger';
-import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem';
-import type {ConnectionsModel, JournalModel, QuestionnaireModel} from '@refinio/one.models/lib/models';
-import type {ChannelManager, LeuteModel, TopicModel} from '@refinio/one.models/lib/models';
+import {COLOR} from '@refinio/one.core/lib/logger.js';
+import {isNode} from '@refinio/one.core/lib/system/platform.js';
+
+import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem.js';
+import type ConnectionsModel from '@refinio/one.models/lib/models/ConnectionsModel.js';
+import type JournalModel from '@refinio/one.models/lib/models/JournalModel.js';
+import type QuestionnaireModel from '@refinio/one.models/lib/models/QuestionnaireModel.js';
+import type ChannelManager from '@refinio/one.models/lib/models/ChannelManager.js';
+import type LeuteModel from '@refinio/one.models/lib/models/Leute/LeuteModel.js';
+import type TopicModel from '@refinio/one.models/lib/models/Chat/TopicModel.js';
 //consent model added for digionko
-import type {ConsentModel} from '@refinio/one.models/lib/models';
-import type IoMManager from '@refinio/one.models/lib/models/IoM/IoMManager';
-import type Notifications from '@refinio/one.models/lib/models/Notifications';
+import type ConsentModel from '@refinio/one.models/lib/models/ConsentModel.js';
+import type IoMManager from '@refinio/one.models/lib/models/IoM/IoMManager.js';
+import type Notifications from '@refinio/one.models/lib/models/Notifications.js';
+import TemporaryFileSystem from '@refinio/one.models/lib/fileSystems/TemporaryFileSystem.js';
+import ObjectsFileSystem from '@refinio/one.models/lib/fileSystems/ObjectsFileSystem.js';
+import DebugFileSystem from '@refinio/one.models/lib/fileSystems/DebugFileSystem.js';
+import TypesFileSystem from '@refinio/one.models/lib/fileSystems/TypesFileSystem.js';
+import PairingFileSystem from '@refinio/one.models/lib/fileSystems/PairingFileSystem.js';
+import ChatFileSystem from '@refinio/one.models/lib/fileSystems/ChatFileSystem.js';
+import ProfilesFileSystem from '@refinio/one.models/lib/fileSystems/ProfilesFileSystem.js';
+import JournalFileSystem from '@refinio/one.models/lib/fileSystems/JournalFileSystem.js';
+import QuestionnairesFileSystem from '@refinio/one.models/lib/fileSystems/QuestionnairesFileSystem.js';
 
-import TemporaryFileSystem from '@refinio/one.models/lib/fileSystems/TemporaryFileSystem';
-import ObjectsFileSystem from '@refinio/one.models/lib/fileSystems/ObjectsFileSystem';
-import DebugFileSystem from '@refinio/one.models/lib/fileSystems/DebugFileSystem';
-import TypesFileSystem from '@refinio/one.models/lib/fileSystems/TypesFileSystem';
-import PairingFileSystem from '@refinio/one.models/lib/fileSystems/PairingFileSystem';
-import ChatFileSystem from '@refinio/one.models/lib/fileSystems/ChatFileSystem';
-import ProfilesFileSystem from '@refinio/one.models/lib/fileSystems/ProfilesFileSystem';
-import JournalFileSystem from '@refinio/one.models/lib/fileSystems/JournalFileSystem';
-import QuestionnairesFileSystem from '@refinio/one.models/lib/fileSystems/QuestionnairesFileSystem';
+import {COMMIT_HASH} from '../commit-hash.js';
+import {DefaultFilerConfig} from './FilerConfig.js';
+import type {FilerConfig} from './FilerConfig.js';
 
-import {PLATFORMS} from '@refinio/one.core/lib/platforms';
-import {platform} from '@refinio/one.core/lib/system/platform';
-import {COMMIT_HASH} from '../commit-hash';
-import {DefaultFilerConfig} from './FilerConfig';
-import type {FilerConfig} from './FilerConfig';
-
-import {FuseFrontend} from './FuseFrontend';
-import {fillMissingWithDefaults} from '../misc/configHelper';
+import {FuseFrontend} from './FuseFrontend.js';
+import {fillMissingWithDefaults} from '../misc/configHelper.js';
 
 export interface FilerModels {
     channelManager: ChannelManager;
@@ -57,7 +60,7 @@ export class Filer {
      * Init the filer by setting up file systems and mounting fuse.
      */
     async init(): Promise<void> {
-        if (platform !== PLATFORMS.NODE_JS) {
+        if (!isNode) {
             throw new Error('Fuse can only be mounted on nodejs');
         }
 

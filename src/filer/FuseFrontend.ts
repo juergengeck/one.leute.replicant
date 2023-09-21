@@ -1,12 +1,13 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem';
 import fs from 'fs';
-import FuseApiToIFileSystemAdapter from './FuseApiToIFileSystemAdapter';
-import {splitRoutePath} from '../misc/fuseHelper';
 
+import type {OPERATIONS} from 'fuse-native';
 import Fuse from 'fuse-native';
 
-import {isFunction} from '@refinio/one.core/lib/util/type-checks-basic';
+import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem.js';
+import {isFunction} from '@refinio/one.core/lib/util/type-checks-basic.js';
+
+import FuseApiToIFileSystemAdapter from './FuseApiToIFileSystemAdapter.js';
+import {splitRoutePath} from '../misc/fuseHelper.js';
 
 /**
  *  This is a fuse frontend.
@@ -49,7 +50,7 @@ export class FuseFrontend {
         // this type (which needs type assertion workarounds down in "if (logCalls)").
 
         // Create map of file system handlers for fuse instance
-        const fuseHandlers: Required<Fuse.OPERATIONS> = {
+        const fuseHandlers: Required<OPERATIONS> = {
             init: fuseFileSystemAdapter.fuseInit.bind(this),
             error: fuseFileSystemAdapter.fuseError.bind(this),
             access: fuseFileSystemAdapter.fuseAccess.bind(fuseFileSystemAdapter),

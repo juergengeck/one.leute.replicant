@@ -1,7 +1,7 @@
 // @ts-ignore
 import jwt from 'jsonwebtoken';
 import type {Express, NextFunction, Request, Response} from 'express';
-import {createError} from '../errors';
+import {createError} from '../errors.js';
 
 /**
  * This class handles the API login and request authentication.

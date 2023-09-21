@@ -6,8 +6,8 @@
  * @module
  */
 
-import {stringifyWithCircles} from '@refinio/one.core/lib/util/sorted-stringify';
-import {isObject, isString} from '@refinio/one.core/lib/util/type-checks-basic';
+import {stringifyWithCircles} from '@refinio/one.core/lib/util/sorted-stringify.js';
+import {isObject, isString} from '@refinio/one.core/lib/util/type-checks-basic.js';
 
 const ERRORS = {
     ERROR_ERROR:

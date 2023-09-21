@@ -9,25 +9,25 @@
  * At the moment the person email and instance names are random unless you explicitly specify it
  * in the identity file on instance creation.
  */
-import {closeInstance, initInstance} from '@refinio/one.core/lib/instance';
-import {SettingsStore} from '@refinio/one.core/lib/system/settings-store';
-import {setBaseDirOrName} from '@refinio/one.core/lib/system/storage-base';
-import {isString} from '@refinio/one.core/lib/util/type-checks-basic';
-import {convertIdentityToInstanceOptions} from '@refinio/one.models/lib/misc/IdentityExchange';
-import type {IdentityWithSecrets} from '@refinio/one.models/lib/misc/IdentityExchange';
-import RecipesExperimental from '@refinio/one.models/lib/recipes/recipes-experimental';
-import RecipesStable from '@refinio/one.models/lib/recipes/recipes-stable';
+import {closeInstance, initInstance} from '@refinio/one.core/lib/instance.js';
+import {SettingsStore} from '@refinio/one.core/lib/system/settings-store.js';
+import {setBaseDirOrName} from '@refinio/one.core/lib/system/storage-base.js';
+import {isString} from '@refinio/one.core/lib/util/type-checks-basic.js';
+import {convertIdentityToInstanceOptions} from '@refinio/one.models/lib/misc/IdentityExchange.js';
+import type {IdentityWithSecrets} from '@refinio/one.models/lib/misc/IdentityExchange.js';
+import RecipesExperimental from '@refinio/one.models/lib/recipes/recipes-experimental.js';
+import RecipesStable from '@refinio/one.models/lib/recipes/recipes-stable.js';
 import {
     ReverseMapsForIdObjectsStable,
     ReverseMapsStable
-} from '@refinio/one.models/lib/recipes/reversemaps-stable';
+} from '@refinio/one.models/lib/recipes/reversemaps-stable.js';
 import {
     ReverseMapsExperimental,
     ReverseMapsForIdObjectsExperimental
-} from '@refinio/one.models/lib/recipes/reversemaps-experimental';
-import {COLOR} from '@refinio/one.core/lib/logger';
-import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers';
-import {addRecipesToRuntimeAndStorage} from '@refinio/one.core/lib/crdt-recipes';
+} from '@refinio/one.models/lib/recipes/reversemaps-experimental.js';
+import {COLOR} from '@refinio/one.core/lib/logger.js';
+import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers.js';
+import {addRecipesToRuntimeAndStorage} from '@refinio/one.core/lib/crdt-recipes.js';
 
 /**
  * Initializes one.core.

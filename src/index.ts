@@ -3,14 +3,18 @@
  * @copyright REFINIO GmbH
  * @license SEE LICENSE IN LICENSE.md
  */
-import {program} from '@commander-js/extra-typings';
-import {configureCommand} from './commands/configure';
-import {deleteCommand} from './commands/delete';
-import {initCommand} from './commands/init';
-import {startCommand} from './commands/start';
-import {writeDefaultConfigCommand} from './commands/write-default-config';
 import v8 from 'v8';
 import {clearInterval} from 'timers';
+
+import {program} from '@commander-js/extra-typings';
+
+import '@refinio/one.core/lib/system/load-nodejs.js';
+
+import {configureCommand} from './commands/configure.js';
+import {deleteCommand} from './commands/delete.js';
+import {initCommand} from './commands/init.js';
+import {startCommand} from './commands/start.js';
+import {writeDefaultConfigCommand} from './commands/write-default-config.js';
 
 async function main(): Promise<void> {
     process.on('uncaughtException', (err, origin) => {

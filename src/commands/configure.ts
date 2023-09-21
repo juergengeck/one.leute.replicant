@@ -1,6 +1,8 @@
 import {Command} from '@commander-js/extra-typings';
-import {COLOR} from '@refinio/one.core/lib/logger';
-import {FuseFrontend} from '../filer/FuseFrontend';
+
+import {COLOR} from '@refinio/one.core/lib/logger.js';
+
+import {FuseFrontend} from '../filer/FuseFrontend.js';
 
 export const configureCommand = new Command('configure');
 

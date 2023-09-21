@@ -1,21 +1,22 @@
-import type ChannelManager from '@refinio/one.models/lib/models/ChannelManager';
-import {calculateIdHashOfObj} from '@refinio/one.core/lib/util/object';
-import type {LeuteModel} from '@refinio/one.models/lib/models';
-import type {SHA256IdHash} from '@refinio/one.core/lib/util/type-checks';
-import type {Group, Instance, Person} from '@refinio/one.core/lib/recipes';
-import {serializeWithType} from '@refinio/one.core/lib/util/promise';
-import {isObject} from '@refinio/one.core/lib/util/type-checks-basic';
-import type {ConnectionsModel} from '@refinio/one.models/lib/models';
-import {getAllEntries} from '@refinio/one.core/lib/reverse-map-query';
-import type {VersionedObjectResult} from '@refinio/one.core/lib/storage-versioned-objects';
-import {getObjectByIdHash, onVersionedObj} from '@refinio/one.core/lib/storage-versioned-objects';
-import {SET_ACCESS_MODE} from '@refinio/one.core/lib/storage-base-common';
-import {createAccess} from '@refinio/one.core/lib/access';
-import type TrustedKeysManager from '@refinio/one.models/lib/models/Leute/TrustedKeysManager';
-import ProfileModel from '@refinio/one.models/lib/models/Leute/ProfileModel';
-import type {SignKey} from '@refinio/one.models/lib/recipes/Leute/PersonDescriptions';
-import {getObject} from '@refinio/one.core/lib/storage-unversioned-objects';
-import '@refinio/one.models/lib/recipes/Certificates/TrustKeysCertificate';
+import {calculateIdHashOfObj} from '@refinio/one.core/lib/util/object.js';
+import type {SHA256IdHash} from '@refinio/one.core/lib/util/type-checks.js';
+import type {Group, Instance, Person} from '@refinio/one.core/lib/recipes.js';
+import {serializeWithType} from '@refinio/one.core/lib/util/promise.js';
+import {isObject} from '@refinio/one.core/lib/util/type-checks-basic.js';
+import {getAllEntries} from '@refinio/one.core/lib/reverse-map-query.js';
+import type {VersionedObjectResult} from '@refinio/one.core/lib/storage-versioned-objects.js';
+import {getObjectByIdHash, onVersionedObj} from '@refinio/one.core/lib/storage-versioned-objects.js';
+import {SET_ACCESS_MODE} from '@refinio/one.core/lib/storage-base-common.js';
+import {createAccess} from '@refinio/one.core/lib/access.js';
+import {getObject} from '@refinio/one.core/lib/storage-unversioned-objects.js';
+
+import '@refinio/one.models/lib/recipes/Certificates/TrustKeysCertificate.js';
+import type ChannelManager from '@refinio/one.models/lib/models/ChannelManager.js';
+import type LeuteModel from '@refinio/one.models/lib/models/Leute/LeuteModel.js';
+import type ConnectionsModel from '@refinio/one.models/lib/models/ConnectionsModel.js';
+import type TrustedKeysManager from '@refinio/one.models/lib/models/Leute/TrustedKeysManager.js';
+import ProfileModel from '@refinio/one.models/lib/models/Leute/ProfileModel.js';
+import type {SignKey} from '@refinio/one.models/lib/recipes/Leute/PersonDescriptions.js';
 
 /**
  * This type defines how access rights for channels are specified

@@ -1,11 +1,12 @@
 import {Command} from '@commander-js/extra-typings';
-import {COLOR, start} from '@refinio/one.core/lib/logger';
-import {DefaultConfigLocation} from '../misc/commandsHelper';
-import {assignConfigOption, readJsonFileOrEmpty} from '../misc/configHelper';
-import {DefaultFilerConfig} from '../filer/FilerConfig';
-import Replicant from '../Replicant';
-import {checkReplicantConfig, DefaultReplicantConfig} from '../ReplicantConfig';
-import {DefaultRestServiceConfig} from '../rest/RestServiceConfig';
+
+import {COLOR, start} from '@refinio/one.core/lib/logger.js';
+import {DefaultConfigLocation} from '../misc/commandsHelper.js';
+import {assignConfigOption, readJsonFileOrEmpty} from '../misc/configHelper.js';
+import {DefaultFilerConfig} from '../filer/FilerConfig.js';
+import Replicant from '../Replicant.js';
+import {checkReplicantConfig, DefaultReplicantConfig} from '../ReplicantConfig.js';
+import {DefaultRestServiceConfig} from '../rest/RestServiceConfig.js';
 
 export const startCommand = new Command('start');
 

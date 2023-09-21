@@ -5,19 +5,19 @@
  * @version 0.0.1
  */
 
-import {createError} from '@refinio/one.core/lib/errors';
+import {createError} from '@refinio/one.core/lib/errors.js';
 import * as path from 'path';
 import type {Stats} from 'fs';
 import * as fs from 'fs';
 import {stat, rename, unlink} from 'fs/promises';
-import {getInstanceIdHash} from '@refinio/one.core/lib/instance';
+import {getInstanceIdHash} from '@refinio/one.core/lib/instance.js';
 import {createHash} from 'crypto';
-import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem';
-import {FS_ERRORS} from '@refinio/one.models/lib/fileSystems/FileSystemErrors';
-import type {SHA256Hash} from '@refinio/one.core/lib/util/type-checks';
-import type {BLOB} from '@refinio/one.core/lib/recipes';
-import type {FileCreationStatus} from '@refinio/one.core/lib/storage-base-common';
-import {createTempFileName, CREATION_STATUS} from '@refinio/one.core/lib/storage-base-common';
+import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem.js';
+import {FS_ERRORS} from '@refinio/one.models/lib/fileSystems/FileSystemErrors.js';
+import type {SHA256Hash} from '@refinio/one.core/lib/util/type-checks.js';
+import type {BLOB} from '@refinio/one.core/lib/recipes.js';
+import type {FileCreationStatus} from '@refinio/one.core/lib/storage-base-common.js';
+import {createTempFileName, CREATION_STATUS} from '@refinio/one.core/lib/storage-base-common.js';
 
 type FileName = string;
 

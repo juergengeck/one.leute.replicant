@@ -1,8 +1,7 @@
-import {Command} from '@commander-js/extra-typings';
-import {COLOR} from '@refinio/one.core/lib/logger';
 import fs from 'fs';
-import {DefaultReplicantConfig} from '../ReplicantConfig';
-
+import {Command} from '@commander-js/extra-typings';
+import {COLOR} from '@refinio/one.core/lib/logger.js';
+import {DefaultReplicantConfig} from '../ReplicantConfig.js';
 export const writeDefaultConfigCommand = new Command('write-default-config');
 
 writeDefaultConfigCommand

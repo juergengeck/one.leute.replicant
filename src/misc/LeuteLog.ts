@@ -1,4 +1,4 @@
-import {objectEvents} from '@refinio/one.models/lib/misc/ObjectEventDispatcher';
+import {objectEvents} from '@refinio/one.models/lib/misc/ObjectEventDispatcher.js';
 
 let disconnectFns: Array<() => void> = [];
 

@@ -9,14 +9,15 @@
 import {join} from 'path';
 import os from 'os';
 
+import type {Stats} from 'fuse-native';
 import Fuse from 'fuse-native';
 
-import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem';
-import {OEvent} from '@refinio/one.models/lib/misc/OEvent';
-import {isFunction} from '@refinio/one.core/lib/util/type-checks-basic';
+import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem.js';
+import {OEvent} from '@refinio/one.models/lib/misc/OEvent.js';
+import {isFunction} from '@refinio/one.core/lib/util/type-checks-basic.js';
 
-import {handleError} from '../misc/fuseHelper';
-import FuseTemporaryFilesManager from './FuseTemporaryFilesManager';
+import {handleError} from '../misc/fuseHelper.js';
+import FuseTemporaryFilesManager from './FuseTemporaryFilesManager.js';
 
 let fuseFd = 10;
 
@@ -73,7 +74,7 @@ export default class FuseApiToIFileSystemAdapter {
         cb(0);
     }
 
-    public fuseGetattr(path: string, cb: (err: number, stat?: Fuse.Stats) => void): void {
+    public fuseGetattr(path: string, cb: (err: number, stat?: Stats) => void): void {
         // see if the getAttr was called on a tmp file that it's in the process of writing
         const tmpFile = Array.from(this.temporaryFileDescriptorToFileMap.values()).find(
             description => description.path === path
@@ -94,7 +95,7 @@ export default class FuseApiToIFileSystemAdapter {
                     mode: fileStat.mode,
                     uid: isFunction(process.getuid) ? process.getuid() : 0,
                     gid: isFunction(process.getgid) ? process.getgid() : 0
-                } as Fuse.Stats);
+                } as Stats);
             } catch (_e) {
                 /*
                  * There is only one case when this is happening. When you drop the file,
@@ -123,7 +124,7 @@ export default class FuseApiToIFileSystemAdapter {
                                         mode: res.mode,
                                         uid: isFunction(process.getuid) ? process.getuid() : 0,
                                         gid: isFunction(process.getgid) ? process.getgid() : 0
-                                    } as Fuse.Stats);
+                                    } as Stats);
                                 })
                                 .catch(err => reject(err));
                         }
@@ -135,7 +136,7 @@ export default class FuseApiToIFileSystemAdapter {
                         reject(Fuse.ENOENT);
                     }, 20000);
                 })
-                    .then(res => cb(0, res as Fuse.Stats))
+                    .then(res => cb(0, res as Stats))
                     .catch(err => cb(handleError(err, this.logCalls)));
             }
         } else {
@@ -151,7 +152,7 @@ export default class FuseApiToIFileSystemAdapter {
                         mode: res.mode,
                         uid: isFunction(process.getuid) ? process.getuid() : 0,
                         gid: isFunction(process.getgid) ? process.getgid() : 0
-                    } as Fuse.Stats);
+                    } as Stats);
                 })
                 .catch(err => cb(handleError(err, this.logCalls)));
         }
@@ -190,7 +191,7 @@ export default class FuseApiToIFileSystemAdapter {
      */
     public fuseReaddir(
         path: string,
-        cb: (err: number, names?: string[], stats?: Fuse.Stats[]) => void
+        cb: (err: number, names?: string[], stats?: Stats[]) => void
     ): void {
         this.fs
             .readDir(path)
@@ -503,7 +504,7 @@ export default class FuseApiToIFileSystemAdapter {
     public fuseFgetattr(
         _path: string,
         _fd: number,
-        cb: (err: number, stat?: Fuse.Stats) => void
+        cb: (err: number, stat?: Stats) => void
     ): void {
         cb(-os.constants.errno.ENOSYS);
     }

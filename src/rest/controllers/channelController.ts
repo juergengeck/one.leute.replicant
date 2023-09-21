@@ -1,8 +1,8 @@
 import type {Express, Request, Response} from 'express';
-import {OEvent} from '@refinio/one.models/lib/misc/OEvent';
-import {createError} from '../errors';
-import {initChannelUtils, retrieveObjectsFromChannelRegistry} from '../utils/channelUtils';
-import type {DocumentController} from './documentController';
+import {OEvent} from '@refinio/one.models/lib/misc/OEvent.js';
+import {createError} from '../errors.js';
+import {initChannelUtils, retrieveObjectsFromChannelRegistry} from '../utils/channelUtils.js';
+import type {DocumentController} from './documentController.js';
 
 /**
  * This class handles the channels, which are used to facilitate most data exports.
