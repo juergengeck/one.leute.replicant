@@ -1,6 +1,6 @@
 {
     "name": "one.leute.replicant",
-    "version": "3.3.0",
+    "version": "3.3.1",
     "description": "The replicant for one.leute",
     "main": "index.ts",
     "repository": "https://github.com/refinio/one.filer",
