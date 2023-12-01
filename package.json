@@ -1,6 +1,6 @@
 {
     "name": "one.leute.replicant",
-    "version": "3.3.1",
+    "version": "3.3.2",
     "repository": "https://github.com/refinio/one.leute.replicant",
     "license": "SEE LICENSE IN LICENSE.md",
     "author": "REFINIO GmbH (https://refinio.net/)",
@@ -34,7 +34,7 @@
     "dependencies": {
         "@commander-js/extra-typings": "^11.0.0",
         "@refinio/one.core": "^0.5.6",
-        "@refinio/one.models": "github:refinio/one.models",
+        "@refinio/one.models": "github:refinio/one.models#13.8.0",
         "commander": "^11.0.0",
         "date-fns": "^2.30.0",
         "express": "^4.18.2",
