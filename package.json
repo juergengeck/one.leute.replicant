@@ -1,12 +1,13 @@
 {
     "name": "one.leute.replicant",
     "version": "3.3.1",
+    "repository": "https://github.com/refinio/one.leute.replicant",
+    "license": "SEE LICENSE IN LICENSE.md",
+    "author": "REFINIO GmbH (https://refinio.net/)",
     "description": "The replicant for one.leute",
     "main": "index.ts",
-    "repository": "https://github.com/refinio/one.filer",
     "private": true,
     "bin": "lib/index.js",
-    "license": "SEE LICENSE IN LICENSE.md",
     "type": "module",
     "scripts": {
         "build": "node ./build.js",
