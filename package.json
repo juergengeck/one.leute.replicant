@@ -15,13 +15,11 @@
         "delete-filer": "node --enable-source-maps lib/index.js delete -c configs/filer.json",
         "delete-glue": "node --enable-source-maps lib/index.js delete -c configs/glue.json",
         "delete-leute": "node --enable-source-maps lib/index.js delete -c configs/leute.json",
-        "delete-do": "node --enable-source-maps lib/index.js delete -c configs/digionko.json",
         "install": "node ./build.js",
         "start-all": "node --enable-source-maps lib/index.js init -c configs/all.json --secret dummy -I all_secret.id.json --nofail-exists && node --enable-source-maps lib/index.js -c configs/all.json --secret dummy --rest-password dummy",
         "start-filer": "node --enable-source-maps lib/index.js -c configs/filer.json --secret dummy",
         "start-glue": "node --enable-source-maps lib/index.js init -c configs/glue.json --secret dummy -I glue_secret.id.json --nofail-exists && node --enable-source-maps lib/index.js -c configs/glue.json --secret dummy --rest-password dummy",
         "start-leute": "node --enable-source-maps lib/index.js init -c configs/leute.json --secret dummy -I leute_secret.id.json --nofail-exists && node --enable-source-maps lib/index.js -c configs/leute.json --secret dummy --rest-password dummy",
-        "start-do": "node --enable-source-maps lib/index.js init -c configs/digionko.json --secret dummy -I digionko_secret.id.json --nofail-exists && node --enable-source-maps lib/index.js -c configs/digionko.json --secret dummy --rest-password dummy",
         "test": "mocha test/**-test.js --exit",
         "write-default-config": "node --enable-source-maps lib/index.js write-default-config config.json"
     },

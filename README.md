@@ -5,13 +5,17 @@
 * have a node.js LTS version 16
 * `npm install`
 
-* Then you need to call `npm run init-dev` 
-to copy the development configuration.
+* To run the specific applications please use
+  * `npm run start-all`
+  * `npm run start-filer`
+  * `npm run start-leute`
+  * `npm run start-glue`
 
-* `config.json` contains the replicant config e.g.
-Port, password commServerUrl etc.
-
-* `npm run start` to start the replicant
+* To delete the specific applications please use
+    * `npm run delete-all`
+    * `npm run delete-filer`
+    * `npm run delete-leute`
+    * `npm run delete-glue`
 
 ## Testing with a clean replicant
 To test locally with a clean replicant, 
@@ -21,10 +25,9 @@ if they are present in the project root folder:
 * `leute.id.json` 
 * `leute_secret.id.json`
 
-Next start the application with ``npm run start``
 Then you need to copy the generated ``leute.id.json`` 
 into the public folder of your `one.leute repo you want to test with.`
-e.g. ``cp leute.id.json ../one.leute/public``.
+e.g. ``cp leute.id.json ../one.leute/public/configs/<application>/``.
 
 Shell script for loading all channels if you didn't 
 change the password or port.
