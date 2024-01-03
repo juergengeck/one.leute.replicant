@@ -13,7 +13,9 @@ export const DefaultConnectionsModelConfig: ConnectionsModelConfiguration = {
     allowPairing: true,
     allowDebugRequests: true,
     pairingTokenExpirationDuration: 2147483647,
-    establishOutgoingConnections: true
+    establishOutgoingConnections: true,
+    noImport: false,
+    noExport: false
 };
 
 export function checkConnectionsModelConfig(
