@@ -7,6 +7,8 @@ import {DefaultFilerConfig} from '../filer/FilerConfig.js';
 import Replicant from '../Replicant.js';
 import {checkReplicantConfig, DefaultReplicantConfig} from '../ReplicantConfig.js';
 import {DefaultRestServiceConfig} from '../rest/RestServiceConfig.js';
+import v8 from "v8";
+import {clearInterval} from "timers";
 
 export const startCommand = new Command('start');
 
@@ -141,8 +143,20 @@ startCommand
 
             console.log(`${COLOR.FG_GREEN}[info]: Replicant started${COLOR.OFF}`);
 
+            const iHandle = setInterval(() => {
+                const space = v8.getHeapSpaceStatistics();
+                let output = 'V8 heap usage:';
+
+                for (let i = 0; i < 8; ++i) {
+                    output += ` ${String(Math.floor(space[i].space_used_size / 1000000)).padStart(4, ' ')}`;
+                }
+
+                console.log(output);
+            }, 5000);
+
             process.on('SIGINT', async () => {
                 try {
+                    clearInterval(iHandle);
                     await replicant.stop();
                     process.exit(0);
                 } catch (err) {
