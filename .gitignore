@@ -8,8 +8,6 @@
 /leute_secret.id.json
 /glue.id.json
 /glue_secret.id.json
-/digionko.id.json
-/digionko_secret.id.json
 
 test/*.js
 test/**/*.js
@@ -28,7 +26,6 @@ test/testDb
 /data_filer
 /data_glue
 /data_leute
-/data_digionko
 
 # Generated code
 /lib
