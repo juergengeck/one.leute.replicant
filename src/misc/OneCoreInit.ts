@@ -27,7 +27,6 @@ import {
 } from '@refinio/one.models/lib/recipes/reversemaps-experimental.js';
 import {COLOR} from '@refinio/one.core/lib/logger.js';
 import {createRandomString} from '@refinio/one.core/lib/system/crypto-helpers.js';
-import {addRecipesToRuntimeAndStorage} from '@refinio/one.core/lib/crdt-recipes.js';
 
 /**
  * Initializes one.core.
@@ -88,7 +87,6 @@ export async function initOneCoreInstance(
                 ...ReverseMapsForIdObjectsExperimental
             ])
         });
-        await addRecipesToRuntimeAndStorage([...RecipesStable, ...RecipesExperimental]);
 
         if (!isString(storedInstanceName) || !isString(storedEmail)) {
             await SettingsStore.setItem('instance', instanceOptions.name);

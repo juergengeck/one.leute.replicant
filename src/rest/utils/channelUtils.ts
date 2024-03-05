@@ -6,15 +6,14 @@ import {getNthVersionMapHash} from '@refinio/one.core/lib/version-map-query.js';
 import {createMessageBus} from '@refinio/one.core/lib/message-bus.js';
 import {getAllVersionMapEntries} from '@refinio/one.core/lib/version-map-query.js';
 
-import type {
-    ChannelEntry,
-    ChannelInfo,
-    ChannelRegistryEntry
-} from '@refinio/one.models/lib/recipes/ChannelRecipes.js';
+import type {ChannelEntry, ChannelInfo} from '@refinio/one.models/lib/recipes/ChannelRecipes.js';
 import ChannelManager from '@refinio/one.models/lib/models/ChannelManager.js';
 import type {OEvent} from '@refinio/one.models/lib/misc/OEvent.js';
 
-import type {DocumentController, RestDocumentInfoResponse} from '../controllers/documentController.js';
+import type {
+    DocumentController,
+    RestDocumentInfoResponse
+} from '../controllers/documentController.js';
 import {createError} from '../errors.js';
 
 export const MessageBus = createMessageBus('ChannelUtils');
@@ -112,17 +111,12 @@ export async function* retrieveObjectsFromChannelRegistry(
         if (cancel) {
             break;
         }
+
         // get the current channels map
-        let currentChannelsMap = new Map<SHA256IdHash<ChannelInfo>, ChannelRegistryEntry>();
-        for (const channel of (await getObject(channelRegistryVersions[i].hash)).channels) {
-            currentChannelsMap.set(channel.channelInfoIdHash, channel);
-        }
+        let currentChannelsMap = (await getObject(channelRegistryVersions[i].hash)).channels;
 
         // get the next iteration channels map to compare with
-        let nextChannelsMap = new Map<SHA256IdHash<ChannelInfo>, ChannelRegistryEntry>();
-        for (const channel of (await getObject(channelRegistryVersions[i + 1].hash)).channels) {
-            nextChannelsMap.set(channel.channelInfoIdHash, channel);
-        }
+        let nextChannelsMap = (await getObject(channelRegistryVersions[i + 1].hash)).channels;
 
         const currentChannelKeys = Array.from(currentChannelsMap.keys());
 
