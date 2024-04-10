@@ -303,7 +303,7 @@ describe('Rest test', () => {
 
 async function generateData() {
     const dataToBeGenerated = [];
-    // create howMany randoms strings before hand
+    // create howMany randoms strings beforehand
     let randomStrings = [];
     for (let i = 0; i < howMany; i++) {
         randomStrings.push(createRandomString());
@@ -400,7 +400,7 @@ async function generateTestDocument(): Promise<DocumentInfo_1_1_0 | DocumentInfo
         return buf;
     }
 
-    // add the test document
+    // Add the test document
     await documentModel.addDocument(
         str2ab('some file content'),
         AcceptedMimeType.PDF,
