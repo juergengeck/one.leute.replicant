@@ -2,19 +2,16 @@ import {getObject} from '@refinio/one.core/lib/storage-unversioned-objects.js';
 import type {OneObjectTypes, Person} from '@refinio/one.core/lib/recipes.js';
 import type {SHA256Hash, SHA256IdHash} from '@refinio/one.core/lib/util/type-checks.js';
 import {calculateIdHashOfObj} from '@refinio/one.core/lib/util/object.js';
-import {getNthVersionMapHash} from '@refinio/one.core/lib/version-map-query.js';
 import {createMessageBus} from '@refinio/one.core/lib/message-bus.js';
 import {getAllVersionMapEntries} from '@refinio/one.core/lib/version-map-query.js';
 
-import type {
-    ChannelEntry,
-    ChannelInfo,
-    ChannelRegistryEntry
-} from '@refinio/one.models/lib/recipes/ChannelRecipes.js';
-import ChannelManager from '@refinio/one.models/lib/models/ChannelManager.js';
+import type {LinkedListEntry, ChannelInfo} from '@refinio/one.models/lib/recipes/ChannelRecipes.js';
 import type {OEvent} from '@refinio/one.models/lib/misc/OEvent.js';
 
-import type {DocumentController, RestDocumentInfoResponse} from '../controllers/documentController.js';
+import type {
+    DocumentController,
+    RestDocumentInfoResponse
+} from '../controllers/documentController.js';
 import {createError} from '../errors.js';
 
 export const MessageBus = createMessageBus('ChannelUtils');
@@ -22,14 +19,14 @@ export const MessageBus = createMessageBus('ChannelUtils');
 /**
  * @description: Consumes the entire chain of objects
  * @param {SHA256Hash<ChannelInfo>} channelHash
- * @returns {Promise<SHA256Hash<ChannelEntry>[]>}
+ * @returns {Promise<SHA256Hash<LinkedListEntry>[]>}
  */
 async function consumeChannelChain(
     channelHash: SHA256Hash<ChannelInfo>
-): Promise<SHA256Hash<ChannelEntry>[]> {
+): Promise<SHA256Hash<LinkedListEntry>[]> {
     // get the newest channel by hash
     const newestChannel = await getObject(channelHash);
-    const objects: SHA256Hash<ChannelEntry>[] = [];
+    const objects: SHA256Hash<LinkedListEntry>[] = [];
 
     let channelHead = newestChannel.head;
 
@@ -46,7 +43,7 @@ type ChannelEntryRestResponse = {
     syncTime: string;
     creationTime: string;
     fromChannel: string;
-    dataHash: SHA256Hash<ChannelEntry>;
+    dataHash: SHA256Hash<LinkedListEntry>;
     patient: SHA256IdHash<Person>;
     data: OneObjectTypes | RestDocumentInfoResponse;
 };
@@ -112,17 +109,12 @@ export async function* retrieveObjectsFromChannelRegistry(
         if (cancel) {
             break;
         }
+
         // get the current channels map
-        let currentChannelsMap = new Map<SHA256IdHash<ChannelInfo>, ChannelRegistryEntry>();
-        for (const channel of (await getObject(channelRegistryVersions[i].hash)).channels) {
-            currentChannelsMap.set(channel.channelInfoIdHash, channel);
-        }
+        let currentChannelsMap = (await getObject(channelRegistryVersions[i].hash)).channels;
 
         // get the next iteration channels map to compare with
-        let nextChannelsMap = new Map<SHA256IdHash<ChannelInfo>, ChannelRegistryEntry>();
-        for (const channel of (await getObject(channelRegistryVersions[i + 1].hash)).channels) {
-            nextChannelsMap.set(channel.channelInfoIdHash, channel);
-        }
+        let nextChannelsMap = (await getObject(channelRegistryVersions[i + 1].hash)).channels;
 
         const currentChannelKeys = Array.from(currentChannelsMap.keys());
 
@@ -132,6 +124,9 @@ export async function* retrieveObjectsFromChannelRegistry(
             if (cancel) {
                 break;
             }
+
+            // TODO FIXME: this was disabled because of version trees - we need to find another solution
+            /*
             const currentRegistryEntry = currentChannelsMap.get(key);
             const nextRegistryEntry = nextChannelsMap.get(key);
             if (!currentRegistryEntry || !nextRegistryEntry) {
@@ -165,11 +160,9 @@ export async function* retrieveObjectsFromChannelRegistry(
                 doesChannelExist = true;
 
                 if (currentChannelInfo.head === undefined) {
-                    /*
-                     * We don't have the entry hashes yet but we have the start point channelInfoHash.head.
-                     * consumeChannelChain takes the channelInfoHash and uses it to load the ChannelInfo and then
-                     * traverses and collects all ChannelEntry hashes.
-                     */
+                    // We don't have the entry hashes yet but we have the start point channelInfoHash.head.
+                    // consumeChannelChain takes the channelInfoHash and uses it to load the ChannelInfo and then
+                    // traverses and collects all ChannelEntry hashes.
                     const nextChannelEntryHashes = await consumeChannelChain(nextChannelInfoHash);
 
                     for (const channelEntryHash of nextChannelEntryHashes) {
@@ -193,7 +186,7 @@ export async function* retrieveObjectsFromChannelRegistry(
                         );
                     }
                 }
-            }
+            }*/
         }
     }
 
@@ -209,11 +202,11 @@ export async function* retrieveObjectsFromChannelRegistry(
  * @param currentChannelInfo
  */
 async function loadChannelEntryAndConvertToChannelEntryRestResponse(
-    channelEntryHash: SHA256Hash<ChannelEntry>,
+    channelEntryHash: SHA256Hash<LinkedListEntry>,
     syncTime: number,
     currentChannelInfo: ChannelInfo
 ): Promise<ChannelEntryRestResponse> {
-    const channelEntry: ChannelEntry = await getObject(channelEntryHash);
+    const channelEntry: LinkedListEntry = await getObject(channelEntryHash);
     const channelEntryData = await getObject(channelEntry.data);
 
     let data = await getObject(channelEntryData.data);

@@ -1,5 +1,4 @@
-// third party deps
-import chai, {expect} from 'chai';
+import {expect, use} from 'chai';
 import chaiHttp from 'chai-http';
 
 import '@refinio/one.core/lib/system/load-nodejs.js';
@@ -49,7 +48,7 @@ const AUTH_URL = mainUrl + authMainUrl + authLoginUrl;
 const CHANNELS_EXPORT_URL = mainUrl + channelsMainUrl + channelsExportUrl;
 const DOCUMENT_URL = mainUrl + documentUrl;
 const HEALTH_URL = mainUrl + healthUrl;
-const agent = chai.use(chaiHttp).request(BASE_URL);
+const agent = use(chaiHttp).request(BASE_URL);
 
 // TEST Data
 const channelIds = ['questionnaireResponse', 'consent', 'bodyTemperature', 'diary'];
@@ -304,7 +303,7 @@ describe('Rest test', () => {
 
 async function generateData() {
     const dataToBeGenerated = [];
-    // create howMany randoms strings before hand
+    // create howMany randoms strings beforehand
     let randomStrings = [];
     for (let i = 0; i < howMany; i++) {
         randomStrings.push(createRandomString());
@@ -401,7 +400,7 @@ async function generateTestDocument(): Promise<DocumentInfo_1_1_0 | DocumentInfo
         return buf;
     }
 
-    // add the test document
+    // Add the test document
     await documentModel.addDocument(
         str2ab('some file content'),
         AcceptedMimeType.PDF,

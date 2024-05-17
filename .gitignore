@@ -8,6 +8,8 @@
 /leute_secret.id.json
 /glue.id.json
 /glue_secret.id.json
+/identity.id.json
+/identity_secret.id.json
 
 test/*.js
 test/**/*.js

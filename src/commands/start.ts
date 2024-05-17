@@ -1,6 +1,6 @@
 import {Command} from '@commander-js/extra-typings';
 
-import {COLOR, start} from '@refinio/one.core/lib/logger.js';
+import {COLOR, startLogger} from '@refinio/one.core/lib/logger.js';
 import {DefaultConfigLocation} from '../misc/commandsHelper.js';
 import {assignConfigOption, readJsonFileOrEmpty} from '../misc/configHelper.js';
 import {DefaultFilerConfig} from '../filer/FilerConfig.js';
@@ -21,7 +21,7 @@ function enableLogger(
     logTypes: Array<'error' | 'alert' | 'log' | 'debug'> = ['error', 'alert', 'log']
 ): void {
     // Start the logger
-    start({
+    startLogger({
         includeInstanceName: false,
         includeTimestamp: true,
         types: logTypes
