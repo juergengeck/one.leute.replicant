@@ -3,7 +3,7 @@ name: Create dev package and upload to S3
 on:
     push:
         branches:
-            - chum2_eh
+            - master
 jobs:
     package-development:
         runs-on: ubuntu-20.04

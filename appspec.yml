@@ -12,7 +12,7 @@ hooks:
 # This section controls the deployments:
 # For a more in depth description see: https://github.com/webfactory/create-aws-codedeploy-deployment/blob/master/README.md#example-use-case
 branch_config:
-  chum2_eh:
+  master:
     deploymentGroupName: development
     deploymentGroupConfig:
       serviceRoleArn: arn:aws:iam::099453893499:role/CodeDeployServiceRole
