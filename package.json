@@ -39,7 +39,6 @@
         "fuse-native": "github:refinio/fuse-native",
         "i": "^0.3.7",
         "jsonwebtoken": "^9.0.2",
-        "npm": "^10.5.1",
         "rimraf": "^5.0.1"
     },
     "devDependencies": {
@@ -79,6 +78,6 @@
         "nyc": "^15.1.0",
         "prettier": "^3.2.5",
         "source-map-support": "*",
-        "typescript": "^5.4.4"
+        "typescript": "^5.4.5"
     }
 }
