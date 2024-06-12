@@ -1,7 +1,7 @@
 HOME=/home/ubuntu
 
 DIR_SUFFIX=".$DEPLOYMENT_GROUP_NAME"
-if [ "$DEPLOYMENT_GROUP_NAME" == "dev" ]; then
+if [ "$DEPLOYMENT_GROUP_NAME" == "development" ]; then
     DIR_SUFFIX=""
 fi
 
