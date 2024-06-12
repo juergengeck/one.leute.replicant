@@ -19,7 +19,7 @@ branch_config:
       ec2TagFilters:
         - { Type: KEY_ONLY, Key: pr }
   master:
-    deploymentGroupName: development
+    deploymentGroupName: dev
     deploymentGroupConfig:
       serviceRoleArn: arn:aws:iam::099453893499:role/CodeDeployServiceRole
       ec2TagFilters:
