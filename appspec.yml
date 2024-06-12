@@ -12,6 +12,12 @@ hooks:
 # This section controls the deployments:
 # For a more in depth description see: https://github.com/webfactory/create-aws-codedeploy-deployment/blob/master/README.md#example-use-case
 branch_config:
+  pr-test:
+    deploymentGroupName: development
+    deploymentGroupConfig:
+      serviceRoleArn: arn:aws:iam::099453893499:role/CodeDeployServiceRole
+      ec2TagFilters:
+        - { Type: KEY_ONLY, Key: pr }
   master:
     deploymentGroupName: development
     deploymentGroupConfig:

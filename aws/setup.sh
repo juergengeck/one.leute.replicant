@@ -1,11 +1,16 @@
 HOME=/home/ubuntu
 
+DIR_SUFFIX=".$DEPLOYMENT_GROUP_NAME"
+if [ "$DEPLOYMENT_GROUP_NAME" == "dev" ]; then
+    DIR_SUFFIX=""
+fi
+
 LEUTE_SERVICE=refinio-leute-replicant.service
-LEUTE_DIR=one.leute.replicant
-LEUTE_ARCHIVE=one.leute.replicant-dev.tar.gz
+LEUTE_DIR=one.leute.replicant$DIR_SUFFIX
+LEUTE_ARCHIVE=one.leute.replicant-$DEPLOYMENT_GROUP_NAME.tar.gz
 
 GLUE_SERVICE=refinio-glue-replicant.service
-GLUE_DIR=one.glue.replicant
+GLUE_DIR=one.glue.replicant$DIR_SUFFIX
 
 # Stop the service
 sudo systemctl stop $LEUTE_SERVICE
