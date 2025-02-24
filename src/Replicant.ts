@@ -134,7 +134,7 @@ export default class Replicant {
         }
 
         if (this.config.useRestService) {
-            this.restService = new RestService(this.connections, this.config.restServiceConfig);
+            this.restService = new RestService(this.connections, this.channelManager, this.config.restServiceConfig);
         }
 
         this.leuteModel.afterMainIdSwitch(

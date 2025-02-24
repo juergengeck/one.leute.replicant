@@ -1,9 +1,9 @@
 import type {Express, Request, Response} from 'express';
 import {OEvent} from '@refinio/one.models/lib/misc/OEvent.js';
+import ChannelManager from '@refinio/one.models/lib/models/ChannelManager.js';
 import {createError} from '../errors.js';
-import {initChannelUtils, retrieveObjectsFromChannelRegistry} from '../utils/channelUtils.js';
 import type {DocumentController} from './documentController.js';
-
+import {loadChannelEntryAndConvertToChannelEntryRestResponse} from '../utils/channelUtils.js';
 /**
  * This class handles the channels, which are used to facilitate most data exports.
  *
@@ -14,14 +14,13 @@ import type {DocumentController} from './documentController.js';
 export class ChannelController {
     public router: Express;
 
-    // Oldest date ist the start of time 1970 :D
-    private defaultTimestamp = 0;
+    private channelManager: ChannelManager;
+    private documentController: DocumentController;
 
-    constructor(router: Express, documentController: DocumentController, urlPrefix: string) {
+    constructor(router: Express, documentController: DocumentController, channelManager: ChannelManager, urlPrefix: string) {
         this.router = router;
-        // The channel is the main endpoint for data exports.
-        // To export binary files like documents some information from the documentController are needed.
-        initChannelUtils(documentController);
+        this.documentController = documentController;
+        this.channelManager = channelManager;
 
         this.export = this.export.bind(this);
 
@@ -33,7 +32,10 @@ export class ChannelController {
      * Possible options for the request query are
      * * from: The date since when the user is interested in the data.
      * * channelId: The specific channel a user is interested in.
-     * @param req
+     * @param req.query.from: The date since when the user is interested in the data.
+     * format YYYYMMDD
+     * e.g.   20201028
+     * @param req.query.channelId: The specific channel a user is interested in.
      * @param res
      */
     async export(req: Request, res: Response): Promise<unknown> {
@@ -47,7 +49,7 @@ export class ChannelController {
             onCancel.emit();
         });
 
-        let fromTimestamp: number | null = this.defaultTimestamp;
+        let date: Date | undefined = undefined;
 
         if (from !== undefined) {
             // from is a number probably because of osprey magic
@@ -60,33 +62,34 @@ export class ChannelController {
                     .end('The from field must be in the format YYYYMMDD 20201228');
             }
 
-            // from format YYYYMMDD
-            // e.g.        20201028
             const year = parseInt(fromString.slice(0, 4), 10);
             const month = parseInt(fromString.slice(4, 6), 10) - 1;
             const day = parseInt(fromString.slice(6, 8), 10);
-            const date = new Date(Date.UTC(year, month, day));
-            fromTimestamp = date.valueOf();
+            date = new Date(Date.UTC(year, month, day));
+        }
+
+        const infos = await this.channelManager.getMatchingChannelInfos({channelId: channelId as string});
+        if(infos.length === 0) {
+            return res.writeHead(404).end('Channel does not exist!');
         }
 
         try {
             let firstIteration = true;
 
-            for await (const channelEntryRestResponse of retrieveObjectsFromChannelRegistry(
-                fromTimestamp,
-                onCancel,
-                channelId as string
-            )) {
+            for await (const channelEntryRestResponse of this.channelManager.objectIterator({
+                from: date,
+                channelId: channelId as string
+            })) {
                 if (firstIteration) {
                     res.writeHead(200, {
                         'Content-Type': 'application/json'
                     });
                     res.write('[');
-                    res.write(JSON.stringify(channelEntryRestResponse));
+                    res.write(JSON.stringify(await loadChannelEntryAndConvertToChannelEntryRestResponse(channelEntryRestResponse, this.documentController)));
                     firstIteration = false;
                 } else {
                     res.write(',');
-                    res.write(JSON.stringify(channelEntryRestResponse));
+                    res.write(JSON.stringify(await loadChannelEntryAndConvertToChannelEntryRestResponse(channelEntryRestResponse, this.documentController)));
                 }
             }
 

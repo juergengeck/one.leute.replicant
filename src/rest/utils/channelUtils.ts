@@ -1,199 +1,24 @@
-import {getObject} from '@refinio/one.core/lib/storage-unversioned-objects.js';
 import type {OneObjectTypes, Person} from '@refinio/one.core/lib/recipes.js';
 import type {SHA256Hash, SHA256IdHash} from '@refinio/one.core/lib/util/type-checks.js';
-import {calculateIdHashOfObj} from '@refinio/one.core/lib/util/object.js';
 import {createMessageBus} from '@refinio/one.core/lib/message-bus.js';
-import {getAllVersionMapEntries} from '@refinio/one.core/lib/version-map-query.js';
 
 import type {LinkedListEntry, ChannelInfo} from '@refinio/one.models/lib/recipes/ChannelRecipes.js';
-import type {OEvent} from '@refinio/one.models/lib/misc/OEvent.js';
 
 import type {
     DocumentController,
     RestDocumentInfoResponse
 } from '../controllers/documentController.js';
-import {createError} from '../errors.js';
+import type { ObjectData } from '@refinio/one.models/lib/models/ChannelManager.js';
 
 export const MessageBus = createMessageBus('ChannelUtils');
 
-/**
- * @description: Consumes the entire chain of objects
- * @param {SHA256Hash<ChannelInfo>} channelHash
- * @returns {Promise<SHA256Hash<LinkedListEntry>[]>}
- */
-async function consumeChannelChain(
-    channelHash: SHA256Hash<ChannelInfo>
-): Promise<SHA256Hash<LinkedListEntry>[]> {
-    // get the newest channel by hash
-    const newestChannel = await getObject(channelHash);
-    const objects: SHA256Hash<LinkedListEntry>[] = [];
-
-    let channelHead = newestChannel.head;
-
-    // get all the objects from the current one, because the channel info was not present in the latest one
-    while (channelHead !== undefined) {
-        const channelEntry = await getObject(channelHead);
-        objects.push(channelHead);
-        channelHead = channelEntry.previous;
-    }
-    return objects;
-}
-
 type ChannelEntryRestResponse = {
-    syncTime: string;
     creationTime: string;
     fromChannel: string;
     dataHash: SHA256Hash<LinkedListEntry>;
-    patient: SHA256IdHash<Person>;
+    owner: SHA256IdHash<Person>;
     data: OneObjectTypes | RestDocumentInfoResponse;
 };
-
-let documentController: DocumentController;
-
-/**
- * Initializes the documentController needed for one of the channel functions.
- *
- * @param {DocumentController} dc
- */
-export function initChannelUtils(dc: DocumentController) {
-    documentController = dc;
-}
-
-/**
- * Iterates over the channel registry to find the version matching the starting "from" date and channelId.
- * Compares channels over multiple registry versions to find differences.
- * Yields the ChannelEntryResponses in transformed for REST in chronological order.
- *
- * @param {number} date
- * @param {OEvent<() => void>} onCancel - if the request was canceled
- * @param {string} channelId
- * @returns {AsyncIterableIterator<ChannelEntryRestResponse>}
- */
-export async function* retrieveObjectsFromChannelRegistry(
-    date: number,
-    onCancel: OEvent<() => void>,
-    channelId?: string
-): AsyncIterableIterator<ChannelEntryRestResponse> {
-    if (documentController === undefined) {
-        throw createError('CU-R1');
-    }
-
-    let cancel = false;
-    let doesChannelExist = false;
-
-    // listen on the cancel event
-    onCancel(() => {
-        MessageBus.send('log', `Request for ${channelId} canceled`);
-        cancel = true;
-    });
-
-    // get all the channel registry versions
-    const registryIdHash = await calculateIdHashOfObj({
-        $type$: 'ChannelRegistry',
-        id: 'ChannelRegistry'
-    });
-    const channelRegistryVersions = await getAllVersionMapEntries(registryIdHash);
-
-    // find the version of the channel registry that has the timestamp >= date
-    const channelRegistryUnExportedIndex = channelRegistryVersions.findIndex(
-        versionMapEntry => versionMapEntry.timestamp >= date
-    );
-    if (channelRegistryUnExportedIndex === -1) {
-        throw createError('CU-R2', {channelId, since: new Date(date)});
-    }
-
-    // for each version, starting from the channelRegistryUnExportedIndex until the end
-    // why channelRegistryVersions.length - 1; ? because we need the nextChannelsMap to compare, so that would be i + 1
-    for (let i = channelRegistryUnExportedIndex; i < channelRegistryVersions.length - 1; i++) {
-        // stop the iteration of cancel event was emitted
-        if (cancel) {
-            break;
-        }
-
-        // get the current channels map
-        let currentChannelsMap = (await getObject(channelRegistryVersions[i].hash)).channels;
-
-        // get the next iteration channels map to compare with
-        let nextChannelsMap = (await getObject(channelRegistryVersions[i + 1].hash)).channels;
-
-        const currentChannelKeys = Array.from(currentChannelsMap.keys());
-
-        // iterate over all channels until the one with the matching channelId is found
-        for (const key of currentChannelKeys) {
-            // stop the iteration of cancel event was emitted
-            if (cancel) {
-                break;
-            }
-
-            // TODO FIXME: this was disabled because of version trees - we need to find another solution
-            /*
-            const currentRegistryEntry = currentChannelsMap.get(key);
-            const nextRegistryEntry = nextChannelsMap.get(key);
-            if (!currentRegistryEntry || !nextRegistryEntry) {
-                throw createError('CU-R3');
-            }
-
-            if (currentRegistryEntry.readVersionIndex === nextRegistryEntry.readVersionIndex) {
-                continue;
-            }
-
-            const currentChannelInfoHash = await getNthVersionMapHash(
-                key,
-                currentRegistryEntry.readVersionIndex
-            );
-            const nextChannelInfoHash = await getNthVersionMapHash(
-                key,
-                nextRegistryEntry.readVersionIndex
-            );
-            const currentChannelInfo = await getObject(currentChannelInfoHash);
-
-            const isSpecificChannelQueried =
-                channelId !== undefined &&
-                currentChannelInfo.id === channelId &&
-                currentChannelInfoHash !== nextChannelInfoHash;
-
-            const areAllChannelsQueried =
-                channelId === undefined && currentChannelInfoHash !== nextChannelInfoHash;
-
-            // found the channel with the specific channel queried or any channel if non where specified
-            if (isSpecificChannelQueried || areAllChannelsQueried) {
-                doesChannelExist = true;
-
-                if (currentChannelInfo.head === undefined) {
-                    // We don't have the entry hashes yet but we have the start point channelInfoHash.head.
-                    // consumeChannelChain takes the channelInfoHash and uses it to load the ChannelInfo and then
-                    // traverses and collects all ChannelEntry hashes.
-                    const nextChannelEntryHashes = await consumeChannelChain(nextChannelInfoHash);
-
-                    for (const channelEntryHash of nextChannelEntryHashes) {
-                        yield await loadChannelEntryAndConvertToChannelEntryRestResponse(
-                            channelEntryHash,
-                            channelRegistryVersions[i].timestamp,
-                            currentChannelInfo
-                        );
-                    }
-                } else {
-                    const differences = ChannelManager.differencesIteratorMostCurrent(
-                        nextChannelInfoHash,
-                        currentChannelInfoHash
-                    );
-
-                    for await (const rawChannelEntry of differences) {
-                        yield await loadChannelEntryAndConvertToChannelEntryRestResponse(
-                            rawChannelEntry.channelEntryHash,
-                            channelRegistryVersions[i].timestamp,
-                            currentChannelInfo
-                        );
-                    }
-                }
-            }*/
-        }
-    }
-
-    if (!doesChannelExist) {
-        throw createError('CU-R4', {channelId, since: new Date(date)});
-    }
-}
 
 /**
  *
@@ -201,31 +26,24 @@ export async function* retrieveObjectsFromChannelRegistry(
  * @param syncTime
  * @param currentChannelInfo
  */
-async function loadChannelEntryAndConvertToChannelEntryRestResponse(
-    channelEntryHash: SHA256Hash<LinkedListEntry>,
-    syncTime: number,
-    currentChannelInfo: ChannelInfo
+export async function loadChannelEntryAndConvertToChannelEntryRestResponse(
+    channelEntry: ObjectData<OneObjectTypes>,
+    documentController: DocumentController
 ): Promise<ChannelEntryRestResponse> {
-    const channelEntry: LinkedListEntry = await getObject(channelEntryHash);
-    const channelEntryData = await getObject(channelEntry.data);
-
-    let data = await getObject(channelEntryData.data);
-
-    if (currentChannelInfo.owner === undefined) {
+    if (channelEntry.channelOwner === undefined) {
         throw new Error('No owner of channel => no way to determine who sent this data.');
     }
 
     const result: ChannelEntryRestResponse = {
-        syncTime: new Date(syncTime).toISOString(),
-        creationTime: new Date(channelEntryData.timestamp).toISOString(),
-        patient: currentChannelInfo.owner,
-        fromChannel: currentChannelInfo.id,
-        data,
-        dataHash: channelEntryHash
+        creationTime: new Date(channelEntry.creationTime).toISOString(),
+        owner: channelEntry.channelOwner,
+        fromChannel: channelEntry.channelId,
+        data: channelEntry.data,
+        dataHash: channelEntry.dataHash as SHA256Hash<LinkedListEntry>
     };
 
-    if (data.$type$ === 'DocumentInfo_1_1_0' || data.$type$ === 'DocumentInfo') {
-        result.data = documentController.transformToRestDocumentInfoResponse(data);
+    if (channelEntry.data.$type$ === 'DocumentInfo_1_1_0' || channelEntry.data.$type$ === 'DocumentInfo') {
+        result.data = documentController.transformToRestDocumentInfoResponse(channelEntry.data);
     }
 
     return result;
