@@ -27,11 +27,12 @@ import {storeFileWithBlobDescriptor} from '@refinio/one.models/lib/misc/storeFil
 import {storeUnversionedObject} from '@refinio/one.core/lib/storage-unversioned-objects.js';
 import {sign} from '@refinio/one.models/lib/misc/Signature.js';
 import type {Consent} from "@refinio/one.models/lib/models/ConsentModel.js";
+import RestService from '../lib/rest/RestService.js';
 
 
 // REST Server
 const PORT = 9004;
-// const HOST_NAME = 'replicant.leute.dev.refinio.one';
+const HOST_NAME = 'replicant.leute.dev.refinio.one';
 const REST_PASSWORD = 'ForTestPurposesOnly;)';
 let signedAccessToken = '';
 
@@ -60,6 +61,7 @@ let connections: ConnectionsModel;
 let channelManager: ChannelManager;
 let documentModel: DocumentModel;
 let expectedDocument: DocumentInfo_1_1_0 | undefined;
+let restService: RestService;
 
 describe('Rest test', () => {
     before(async () => {
@@ -91,13 +93,18 @@ describe('Rest test', () => {
             pairingTokenExpirationDuration: 15000,
             establishOutgoingConnections: true
         });
+        restService = new RestService(connections, channelManager, {
+            restPort: PORT,
+            hostName: HOST_NAME,
+            restPassword: REST_PASSWORD
+        });
 
         // Initialize models
         await leute.init();
         await connections.init();
         await channelManager.init();
         await documentModel.init();
-        // await startRestService(connections, PORT, HOST_NAME, REST_PASSWORD, 'test/testDb');
+        await restService.init('test/testDb');
 
         /*
          Create the tested channels and populate them with data
@@ -113,7 +120,7 @@ describe('Rest test', () => {
     });
 
     after(async () => {
-        // await stopRestService();
+        await restService.shutdown();
         await channelManager.shutdown().catch(console.error);
         await leute.shutdown().catch(console.error);
         await documentModel.shutdown().catch(console.error);
@@ -127,13 +134,14 @@ describe('Rest test', () => {
         expect(response.status).to.be.equal(200);
         signedAccessToken = response.body.accessToken;
     });
+
     it('it should fail a request without token', async () => {
         // http://localhost:9001/api/v1/channels/export
         const response = await agent.get(CHANNELS_EXPORT_URL);
         expect(response.status).to.be.equal(401);
     });
 
-    it('it should return all questionnaireResponses', async () => {
+    it('it should return all questionnaireResponse', async () => {
         // http://localhost:9001/api/v1/channels/export?channelId=questionnaireResponse
         const response = await agent
             .get(CHANNELS_EXPORT_URL)

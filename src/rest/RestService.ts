@@ -12,15 +12,18 @@ import {HealthController} from './controllers/healthController.js';
 import type {RestServiceConfig} from './RestServiceConfig.js';
 import {fillMissingWithDefaults} from '../misc/configHelper.js';
 import {DefaultRestServiceConfig} from './RestServiceConfig.js';
+import type { ChannelManager } from '@refinio/one.models/lib/models/index.js';
 
 export default class RestService {
     private readonly config: RestServiceConfig;
     private readonly connectionsModel: ConnectionsModel;
+    private readonly channelManager: ChannelManager;
     private server: http.Server | undefined = undefined;
 
-    constructor(connectionsModel: ConnectionsModel, config: Partial<RestServiceConfig>) {
+    constructor(connectionsModel: ConnectionsModel, channelManager: ChannelManager, config: Partial<RestServiceConfig>) {
         this.config = fillMissingWithDefaults(config, DefaultRestServiceConfig);
         this.connectionsModel = connectionsModel;
+        this.channelManager = channelManager;
     }
 
     /**
@@ -50,7 +53,7 @@ export default class RestService {
             '/document',
             oneDir
         );
-        new ChannelController(app, doc, this.config.apiUrlPrefix);
+        new ChannelController(app, doc, this.channelManager, this.config.apiUrlPrefix);
         new HealthController(app, this.connectionsModel, new Date(), this.config.apiUrlPrefix);
 
         // start listening on the port
