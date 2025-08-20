@@ -67,7 +67,12 @@ export class Filer {
         const rootFileSystem = await this.setupRootFileSystem();
 
         const fuseFrontend = new FuseFrontend();
-        await fuseFrontend.start(rootFileSystem, this.config.mountPoint, this.config.logCalls);
+        await fuseFrontend.start(
+            rootFileSystem, 
+            this.config.mountPoint, 
+            this.config.logCalls,
+            this.config.fuseOptions
+        );
         this.shutdownFunctions.push(fuseFrontend.stop.bind(fuseFrontend));
 
         console.log(

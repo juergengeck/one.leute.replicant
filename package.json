@@ -1,7 +1,7 @@
 {
     "name": "one.leute.replicant",
     "version": "4.0.0-beta-1",
-    "repository": "https://github.com/refinio/one.leute.replicant",
+    "repository": "https://github.com/juergengeck/one.leute.replicant",
     "license": "SEE LICENSE IN LICENSE.md",
     "author": "REFINIO GmbH (https://refinio.net/)",
     "description": "The replicant for one.leute",
@@ -31,12 +31,12 @@
     },
     "dependencies": {
         "@commander-js/extra-typings": "^12.0.1",
+        "@refinio/fuse3": "file:../linux/refinio-fuse3",
         "@refinio/one.core": "github:refinio/one.core#v0.6.1-beta-1",
         "@refinio/one.models": "github:refinio/one.models#14.1.0-beta-1",
         "commander": "^12.0.0",
         "date-fns": "^2.30.0",
         "express": "^4.19.2",
-        "fuse-native": "github:refinio/fuse-native",
         "i": "^0.3.7",
         "jsonwebtoken": "^9.0.2",
         "rimraf": "^5.0.1"

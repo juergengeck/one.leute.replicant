@@ -7,17 +7,17 @@ import {FuseFrontend} from '../filer/FuseFrontend.js';
 export const configureCommand = new Command('configure');
 
 configureCommand
-    .description('Configure fuse-native (may need root/admin privileges)')
+    .description('Configure FUSE3 (may need root/admin privileges)')
     .action(async () => {
         try {
             if (await FuseFrontend.isFuseNativeConfigured()) {
-                console.log('fuse-native already configured.');
+                console.log('FUSE3 already configured.');
                 return;
             }
 
             await FuseFrontend.configureFuseNative();
 
-            console.log('fuse-native configured.');
+            console.log('FUSE3 configured.');
         } catch (err) {
             // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
             console.log(`${COLOR.FG_RED}${err}${COLOR.OFF}`);

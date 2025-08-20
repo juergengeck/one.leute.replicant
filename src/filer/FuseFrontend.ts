@@ -1,7 +1,6 @@
 import fs from 'fs';
 
-import type {OPERATIONS} from 'fuse-native';
-import Fuse from 'fuse-native';
+import { Fuse, type FuseOperations } from '@refinio/fuse3';
 
 import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem.js';
 import {isFunction} from '@refinio/one.core/lib/util/type-checks-basic.js';
@@ -13,18 +12,20 @@ import {splitRoutePath} from '../misc/fuseHelper.js';
  *  This is a fuse frontend.
  */
 export class FuseFrontend {
-    private fuseInstance: null | Fuse = null;
+    private fuseInstance: null | any = null;
 
     /** Start the fuse frontend.
      *
      *  @param rootFileSystem - The file system implementation that should be mounted
      *  @param mountPoint - Specifies the mount point where to mount the filesystem
      *  @param logCalls - If true log all calls to console
+     *  @param fuseOptions - FUSE mount options for Windows/WSL2 compatibility
      */
     public async start(
         rootFileSystem: IFileSystem,
         mountPoint: string,
-        logCalls: boolean = false
+        logCalls: boolean = false,
+        fuseOptions: any = {}
     ): Promise<void> {
         if (this.fuseInstance) {
             throw Error('Fuse frontend already started');
@@ -42,17 +43,15 @@ export class FuseFrontend {
             logCalls
         );
 
-        // Why fuseHandlers: Fuse.OPERATIONS
-        // THE TYPE HAS BEEN ADDED TO THAT THE FUNCTIONS ARE CHECKED AGAINST Fuse.OPERATIONS
-        // Fuse.OPERATIONS has all members set to "optional", which makes the type for
-        // fuseHandlers less exact, but the advantages of getting the API of the functions
-        // checked is higher than the inconvenience of getting an additional "undefined" into
-        // this type (which needs type assertion workarounds down in "if (logCalls)").
-
         // Create map of file system handlers for fuse instance
-        const fuseHandlers: Required<OPERATIONS> = {
-            init: fuseFileSystemAdapter.fuseInit.bind(this),
-            error: fuseFileSystemAdapter.fuseError.bind(this),
+        const fuseHandlers: FuseOperations = {
+            init: (cb: (err: number) => void) => {
+                console.log('🔧 FUSE init called');
+                cb(0);
+            },
+            error: (err: Error) => {
+                console.error('❌ FUSE error:', err);
+            },
             access: fuseFileSystemAdapter.fuseAccess.bind(fuseFileSystemAdapter),
             statfs: fuseFileSystemAdapter.fuseStatfs.bind(fuseFileSystemAdapter),
             getattr: fuseFileSystemAdapter.fuseGetattr.bind(fuseFileSystemAdapter),
@@ -68,7 +67,11 @@ export class FuseFrontend {
             chmod: fuseFileSystemAdapter.fuseChmod.bind(fuseFileSystemAdapter),
             mknod: fuseFileSystemAdapter.fuseMknod.bind(fuseFileSystemAdapter),
             setxattr: fuseFileSystemAdapter.fuseSetxattr.bind(fuseFileSystemAdapter),
-            getxattr: fuseFileSystemAdapter.fuseGetxattr.bind(fuseFileSystemAdapter),
+            getxattr: (path: string, name: string, cb: (err: number, value?: Buffer) => void) => {
+                fuseFileSystemAdapter.fuseGetxattr(path, name, 0, (err: number, xattr?: Buffer | null) => {
+                    cb(err, xattr || undefined);
+                });
+            },
             listxattr: fuseFileSystemAdapter.fuseListxattr.bind(fuseFileSystemAdapter),
             removexattr: fuseFileSystemAdapter.fuseRemovexattr.bind(fuseFileSystemAdapter),
             open: fuseFileSystemAdapter.fuseOpen.bind(fuseFileSystemAdapter),
@@ -78,7 +81,9 @@ export class FuseFrontend {
             release: fuseFileSystemAdapter.fuseRelease.bind(fuseFileSystemAdapter),
             releasedir: fuseFileSystemAdapter.fuseReleasedir.bind(fuseFileSystemAdapter),
             create: fuseFileSystemAdapter.fuseCreate.bind(fuseFileSystemAdapter),
-            utimens: fuseFileSystemAdapter.fuseUtimens.bind(fuseFileSystemAdapter),
+            utimens: (path: string, atime: number, mtime: number, cb: (err: number) => void) => {
+                fuseFileSystemAdapter.fuseUtimens(path, new Date(atime * 1000), new Date(mtime * 1000), cb);
+            },
             unlink: fuseFileSystemAdapter.fuseUnlink.bind(fuseFileSystemAdapter),
             rename: fuseFileSystemAdapter.fuseRename.bind(fuseFileSystemAdapter),
             link: fuseFileSystemAdapter.fuseLink.bind(fuseFileSystemAdapter),
@@ -105,9 +110,15 @@ export class FuseFrontend {
             }
         }
 
-        this.fuseInstance = new Fuse(mountPoint, fuseHandlers, {
-            displayFolder: 'One FUSE'
-        });
+        // Merge default options with provided fuseOptions
+        const mountOptions = {
+            displayFolder: 'ONE Objects',
+            ...fuseOptions
+        };
+
+        console.log('🔧 FUSE mount options:', mountOptions);
+
+        this.fuseInstance = new Fuse(mountPoint, fuseHandlers, mountOptions);
 
         await new Promise<void>((resolve, reject) => {
             if (this.fuseInstance === null) {
@@ -131,28 +142,16 @@ export class FuseFrontend {
         }
     }
 
+    // Note: isConfigured and configure methods are not available in @refinio/fuse3
+    // These were specific to fuse-native's Windows support which is now obsolete
     public static async isFuseNativeConfigured(): Promise<boolean> {
-        return new Promise((resolve, reject) => {
-            Fuse.isConfigured((err, isConfigured) => {
-                if (err !== null) {
-                    reject(err);
-                }
-
-                resolve(isConfigured);
-            });
-        });
+        // Always return true for Linux/FUSE3
+        return true;
     }
 
     public static async configureFuseNative(): Promise<void> {
-        return new Promise((resolve, reject) => {
-            Fuse.configure(errConfigure => {
-                if (errConfigure) {
-                    reject(new Error(`\x1b[31mError: ${errConfigure.message}\x1b[0m`));
-                } else {
-                    resolve();
-                }
-            });
-        });
+        // No configuration needed for FUSE3 on Linux
+        return Promise.resolve();
     }
 
     // ############### PRIVATE Interface ###############

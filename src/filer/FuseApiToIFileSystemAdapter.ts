@@ -9,8 +9,8 @@
 import {join} from 'path';
 import os from 'os';
 
-import type {Stats} from 'fuse-native';
-import Fuse from 'fuse-native';
+import type {Stats as FuseStats} from '@refinio/fuse3';
+import {ENOENT} from '@refinio/fuse3';
 
 import type {IFileSystem} from '@refinio/one.models/lib/fileSystems/IFileSystem.js';
 import {OEvent} from '@refinio/one.models/lib/misc/OEvent.js';
@@ -74,7 +74,7 @@ export default class FuseApiToIFileSystemAdapter {
         cb(0);
     }
 
-    public fuseGetattr(path: string, cb: (err: number, stat?: Stats) => void): void {
+    public fuseGetattr(path: string, cb: (err: number, stat?: FuseStats) => void): void {
         // see if the getAttr was called on a tmp file that it's in the process of writing
         const tmpFile = Array.from(this.temporaryFileDescriptorToFileMap.values()).find(
             description => description.path === path
@@ -95,7 +95,7 @@ export default class FuseApiToIFileSystemAdapter {
                     mode: fileStat.mode,
                     uid: isFunction(process.getuid) ? process.getuid() : 0,
                     gid: isFunction(process.getgid) ? process.getgid() : 0
-                } as Stats);
+                } as FuseStats);
             } catch (_e) {
                 /*
                  * There is only one case when this is happening. When you drop the file,
@@ -124,7 +124,7 @@ export default class FuseApiToIFileSystemAdapter {
                                         mode: res.mode,
                                         uid: isFunction(process.getuid) ? process.getuid() : 0,
                                         gid: isFunction(process.getgid) ? process.getgid() : 0
-                                    } as Stats);
+                                    } as FuseStats);
                                 })
                                 .catch(err => reject(err));
                         }
@@ -133,10 +133,10 @@ export default class FuseApiToIFileSystemAdapter {
                     setTimeout(() => {
                         // This is wrong - this leads to an error in error handling, because it
                         // throws an integer
-                        reject(Fuse.ENOENT);
+                        reject(ENOENT);
                     }, 20000);
                 })
-                    .then(res => cb(0, res as Stats))
+                    .then(res => cb(0, res as FuseStats))
                     .catch(err => cb(handleError(err, this.logCalls)));
             }
         } else {
@@ -152,7 +152,7 @@ export default class FuseApiToIFileSystemAdapter {
                         mode: res.mode,
                         uid: isFunction(process.getuid) ? process.getuid() : 0,
                         gid: isFunction(process.getgid) ? process.getgid() : 0
-                    } as Stats);
+                    } as FuseStats);
                 })
                 .catch(err => cb(handleError(err, this.logCalls)));
         }
@@ -191,7 +191,7 @@ export default class FuseApiToIFileSystemAdapter {
      */
     public fuseReaddir(
         path: string,
-        cb: (err: number, names?: string[], stats?: Stats[]) => void
+        cb: (err: number, names?: string[], stats?: FuseStats[]) => void
     ): void {
         this.fs
             .readDir(path)
@@ -330,7 +330,7 @@ export default class FuseApiToIFileSystemAdapter {
                 })
                 .catch(err => cb(handleError(err, this.logCalls)));
         } else {
-            cb(Fuse.ENOENT);
+            cb(ENOENT);
         }
     }
 
@@ -504,7 +504,7 @@ export default class FuseApiToIFileSystemAdapter {
     public fuseFgetattr(
         _path: string,
         _fd: number,
-        cb: (err: number, stat?: Stats) => void
+        cb: (err: number, stat?: FuseStats) => void
     ): void {
         cb(-os.constants.errno.ENOSYS);
     }
